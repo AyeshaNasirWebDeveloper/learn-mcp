@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-01",
+  "main": "src/index.ts",
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  // Gives us the public https://learn-mcp-step-01.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
