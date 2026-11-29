@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-11-28",
+  // Gives us the public https://learn-mcp-step-02.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // The notes live in Workers KV, readable by every copy of this Worker.
+  // The binding name NOTES is what the code uses (env.NOTES). The id points at
+  // the remote namespace "learn-mcp-step-02-notes", created with
+  // `wrangler kv namespace create`. Local dev (`wrangler dev`) and the tests
+  // still use a simulated KV unless you pass --remote.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "234794f64c8b4354a5be39872538cd7a" }]
+}
