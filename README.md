@@ -322,6 +322,19 @@ The book teaches the ideas, and these official docs are the reference for the ex
 **Better Auth** ([all docs](https://better-auth.com/docs))
 - [MCP plugin](https://better-auth.com/docs/plugins/mcp), [OAuth provider plugin](https://better-auth.com/docs/plugins/oauth-provider), [SSO plugin](https://better-auth.com/docs/plugins/sso) and [organization plugin](https://better-auth.com/docs/plugins/organization)
 
+## The Panaversity programs
+
+Four hands-on programs follow *[The AI Agent Factory](https://agentfactory.panaversity.org/)*, each built in your own GitHub fork. Together they take you from managing AI Workers, to building them, to making them improve, to founding a company on them.
+
+| Program | For | What you learn to do | Prepares for |
+| --- | --- | --- | --- |
+| [Put AI Workers to Work: The CCAO-F Bootcamp](https://github.com/panaversity/learn-ai-at-work) | Anyone, with no AI, coding or GitHub experience | Manage AI Workers: brief them, check their work, and sign before anything leaves the company | PCAO-F, then CCAO-F |
+| **Build and Sell MCP Apps: The CCDV-F Bootcamp Part I** (you are here) | Builders, after PCAO-F | Build multi-tenant remote MCP servers and apps for Claude and ChatGPT | PCDV-F, then CCDV-F |
+| [Build and Sell Self Improving AI Workers: The CCDV-F Bootcamp Part II](https://github.com/panaversity/learn-self-improving-workers) | Builders, after Part I | Build AI Workers that hold a role, improve from feedback and are sold by the work they do | PCDV-F, then CCDV-F |
+| [The AI-Native Founders Academy: Build a One-Person Unicorn with Claude and ChatGPT](https://github.com/panaversity/learn-ai-native-startup) | Founders, alone or as a founding pair; needs no other program first | A structured venture-building academy for the AI Worker economy: take your own startup from idea to a company that runs without you | PCSF-F |
+
+The book's [Practise in a bootcamp](https://agentfactory.panaversity.org/how-to-use-this-book/#practise-in-a-bootcamp) says which one fits you. All four ask you to read [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
