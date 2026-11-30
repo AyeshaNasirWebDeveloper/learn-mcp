@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-11-29",
+  // Gives us the public https://learn-mcp-step-04.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // The notes live in Workers KV, bound as NOTES (env.NOTES).
+  // Step 04 has its OWN namespace, "learn-mcp-step-04-notes" (created with
+  // `wrangler kv namespace create`), so Step 03's graded data stays separate.
+  // Local dev and the tests still use a simulated KV unless you pass --remote.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "263215c00c9f4645948429b2a759a72a" }],
+  // D1 holds ONLY auth data (users, sessions, companies, members, OAuth clients
+  // and signing keys), bound as AUTH_DB. Its own database for Step 04,
+  // "learn-mcp-step-04-auth" (created with `wrangler d1 create`, region WEUR).
+  // Tests and local dev use a simulated D1 unless you pass --remote.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "afeca6cd-76df-42f7-bc22-2ea1fbe2d9ed",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Public settings (not secrets). BETTER_AUTH_SECRET is a SECRET: set it with
+  // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
+  "vars": {
+    // The deployed public URL. Locally, .dev.vars overrides it with
+    // http://localhost:8787. Every token's issuer and audience is built from it.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.mcp-bootcamp.workers.dev",
+    // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
+    // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
+    "CIMD_ENABLED": "false"
+  }
+}

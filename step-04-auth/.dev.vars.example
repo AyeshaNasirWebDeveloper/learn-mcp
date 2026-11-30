@@ -1,0 +1,9 @@
+# Copy this file to .dev.vars (git-ignored) for `npm run dev`. Never commit .dev.vars.
+#
+# A long random secret that signs cookies and OAuth requests. Generate your own,
+# for example with:  node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+# Use a DIFFERENT value in production (set with `wrangler secret put BETTER_AUTH_SECRET`).
+BETTER_AUTH_SECRET=replace-with-a-long-random-local-secret
+
+# Local base URL: overrides the deployed URL in wrangler.jsonc while developing.
+BETTER_AUTH_URL=http://localhost:8787
