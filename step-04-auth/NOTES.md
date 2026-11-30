@@ -4,7 +4,7 @@ Live MCP URL: https://learn-mcp-step-04.mcp-bootcamp.workers.dev/mcp
 
 **Done when:** the notes server from Steps 02 and 03 only works for signed-in users, every request knows the user, their company (tenant) and their role, each user sees only their own notes, an admin-only `list_company_members` tool shows a role check, and the server is deployed and used in Claude and ChatGPT.
 
-**Status (29 November 2026):** the Worker `learn-mcp-step-04` is deployed (version `0196d431-c565-4c0e-9955-4f55baa8726d`) and tested with 136 automated tests, locally with the MCP Inspector, and live in Claude and ChatGPT. Still open: the defence recording, the commit, the tag `step-04-done` and the submission form (section 11).
+**Status:** Step 04 was built, deployed and tested on **29 November 2026 (UTC)**. The Worker `learn-mcp-step-04` (version `0196d431-c565-4c0e-9955-4f55baa8726d`) was deployed at 22:09 UTC and tested with 136 automated tests, locally with the MCP Inspector, and live in ChatGPT and Claude from 22:20 UTC (in Pakistan time, UTC+5, this was the early hours of 30 November). The consent and connector screenshots were taken, and the step was committed and pushed as `34127bd`, on **30 November 2026** (commit time 17:48 PKT). A cleanup later on 30 November staged the removal of the committed archive from Git tracking and rotated the local development secret (section 10); the cleanup commit is pending. The remaining required tasks are listed in section 12.
 
 **Defence video:** _not recorded yet. Add the link here._
 
@@ -170,7 +170,6 @@ The connector "Stockroom Notes – Step 04" was used in a chat titled "List save
 |---|---|---|---|
 | ChatGPT (22:20 UTC) | DCR (`clientDiscoveryId` empty) | `https://chatgpt.com/connector_platform_oauth_redirect` | `none` (public client) |
 | Claude (22:38:32 and 22:38:40 UTC) | DCR, registered **twice** 8 seconds apart | `https://claude.ai/api/mcp/auth_callback` | `client_secret_post` (confidential client) |
-
 | Claude (2026-11-30 11:51:14 and 11:51:22 UTC, reconnect for the consent screenshot) | DCR, again registered **twice** 8 seconds apart | `https://claude.ai/api/mcp/auth_callback` | (not re-checked) |
 
 After the 29 November tests the remote D1 held 1 user, 1 company, 1 member (`admin`), 2 consents and 2 refresh tokens, and the remote KV held 0 keys (both test notes deleted). On 30 November it still held 1 user and 1 member.
@@ -232,7 +231,26 @@ Fix: `src/zod-init.ts` does `await import("zod/v4")` and is the first import in 
 - Browser POSTs to Better Auth are only accepted from our own origin (`trustedOrigins`).
 - Logs never include note text or error messages, only the tool name and error type (from Step 03).
 
-## 10. Known limitations and future improvements
+## 10. Security incident: committed archive and local secret rotation
+
+**Scope of this cleanup:**
+
+- **Tracked project changes (go into the pending cleanup commit):** the root-level `step-04-auth.rar` is deleted from Git tracking, and this Step 04 `NOTES.md` is updated (the status paragraph, this section, the to-do list, the defence preparation, and a stray blank line removed from inside the section 4.6 table, with all three rows kept). Nothing else.
+- **Local-only changes (never committed):** the local development secret was rotated in `.dev.vars` (git-ignored), and `*.rar` was added to `.git/info/exclude`, Git's local ignore list for this clone only, so the archive on disk cannot be re-added by accident. The bootcamp's tracked `.gitignore` was not changed.
+
+The Step 04 application source code (`src/`, tests, migrations) and its production configuration (`wrangler.jsonc`, the deployed Worker, its secrets, the D1 database and the KV namespace) were not modified. All earlier technical documentation, test evidence and known limitations are kept; the former sections 10 to 12 are now 11 to 13.
+
+- **What happened:** a 98 MiB archive, `step-04-auth.rar`, was committed at the repository root in `34127bd` and pushed to my fork. A file listing of the archive taken earlier (file names only, without extracting it) shows that it includes `step-04-auth/.dev.vars`, `step-04-auth/.wrangler/state` and `node_modules`. The archive was not extracted or opened during this cleanup. Because the local `.dev.vars` was last modified before the archive was created, I treated the local `BETTER_AUTH_SECRET` as exposed.
+- **Production: not changed.** The production secret, the signing key (D1 `jwks`) and the Claude and ChatGPT connections were left as they were. A read-only check found that the local secret could not decrypt the live signing key, which is consistent with production using a separate `BETTER_AUTH_SECRET`. The check ran in memory, printed only yes or no, and was deleted afterwards.
+- **Done on 30 November 2026 (Pakistan time, after the `34127bd` commit):**
+  - The archive was removed from Git tracking with `git rm --cached` for the cleanup commit (staged, not yet committed or pushed when this was written). The file stays on disk, and a local-only exclude (`.git/info/exclude`) stops `*.rar` from being added again.
+  - The local `BETTER_AUTH_SECRET` in `.dev.vars` was replaced with a new random value, generated and written without being displayed. It was generated independently of the production secret, which was not touched.
+  - There was no local signing key to reset: the local D1 had never had its migrations applied (`no such table: jwks`), so a new key is created, encrypted with the new secret, on the first local run.
+  - The existing auth test suite passed (6 files, 136 of 136 tests). These tests use their own fixed test secret from `vitest.config.ts`, so they show the auth code still works but do not directly verify the newly rotated local secret. The first local sign-in with `npm run dev` will.
+- **Still true:** the archive remains in the history of `34127bd`. Removing it would need a history rewrite and a force-push, which I chose not to do, because the exposed local secret has been rotated and the evidence above is consistent with production using a separate secret.
+- **Lesson:** never add archives or build folders at the repository root. Check `git status` and the GitHub Desktop file list for unexpected large or binary files before every commit.
+
+## 11. Known limitations and future improvements
 
 1. **CIMD off** (section 6). Revisit if Workers gains a way to pin a resolved address, or move the metadata fetch behind a component that can.
 2. **Email addresses are not verified** (no email sender). Anyone can sign up, but they only ever get their own empty company.
@@ -244,27 +262,106 @@ Fix: `src/zod-init.ts` does `await import("zod/v4")` and is the first import in 
 8. **Claude `Bad Gateway` errors:** the first `create_note` and the first `get_note` from Claude failed with `Error POSTing to endpoint: Bad Gateway` and succeeded on retry. ChatGPT showed no such error. Not investigated yet; checking the Worker's logs (observability is on) during the next Claude test would show whether the 502 came from the Worker or before it.
 9. **Consent page** shows the client ID, not a friendly client name.
 
-## 11. Still to do (Ayesha)
+## 12. Still to do (Ayesha)
 
-- [x] Consent screenshot (`consent.PNG`) and connector-setup screenshot (`signin.PNG`) added.
-- [ ] Optional: a screenshot of our `/sign-in` page itself (email and password form). Not required, since the consent page and the D1 records evidence the sign-in.
-- [ ] Optional: rename `signin.PNG` to something like `claude-connector-setup.png`, because it shows Claude's connector dialog, not our sign-in page (update section 5 if renamed).
-- [ ] Optional: a live second account (another company) or a member account, to show isolation and the 403 live. Both are proven only by the automated tests so far, because Claude and ChatGPT both used the same account, "Ayesha Test".
-- [ ] Record the project defence (up to five minutes) and add its link at the top of this file.
-- [ ] Review the diff in GitHub Desktop, commit, push, tag `step-04-done`, push the tag.
-- [ ] Submit or update the form with the fork URL, step 04 and the live `/mcp` URL.
+**Already done (not repeated below):** the original Step 04 commit `34127bd` (code, tests, `NOTES.md` and the four screenshots `claude.png`, `chatgpt.png`, `consent.PNG`, `signin.PNG`) is committed and pushed to my fork, and the Worker is deployed and was tested live (sections 4 and 5).
 
-## 12. Defence preparation
+**Required before Step 04 can pass:**
+
+- [ ] **Cleanup commit:** commit and push the archive removal and this `NOTES.md` update (section 10). This is a separate, later commit; `34127bd` is not changed.
+- [ ] **Tag:** `step-04-done` currently exists only on my computer, on `34127bd`, and was never pushed. Delete it, re-create it (annotated) on the cleanup commit, and push it.
+- [ ] **Project defence:** record it (up to five minutes; see section 13) and add its link at the top of this file. Step 04 does not pass without it (`SUBMITTING.md`, section 9).
+- [ ] **Form:** submit or update the form with the fork URL, step 04 and the live `/mcp` URL.
+
+**Optional improvements (not required for submission):**
+
+- [ ] A screenshot of our `/sign-in` page itself (email and password form). The consent page and the D1 records already evidence the sign-in.
+- [ ] Rename `signin.PNG` to something like `claude-connector-setup.png`, because it shows Claude's connector dialog, not our sign-in page (update section 5 if renamed).
+- [ ] A live second account (another company) or a member account, to show isolation and the 403 live. Both are proven only by the automated tests so far, because Claude and ChatGPT both used the same account, "Ayesha Test".
+- [ ] The follow-ups listed in section 11 (for example `"preview_urls": false` and checking the Worker logs for the Claude `Bad Gateway` errors).
+
+## 13. Defence preparation
+
+> **Preparation notes only.** The project defence has **not been recorded yet**; its link at the top of this file is pending. Nothing in this section is evidence of a recorded defence.
+
+Study notes for the recording. Everything here points to code, tests and evidence that exist in this folder; I explain it in my own words, not by reading this aloud.
+
+### 13.1 Architecture and request flow
+
+- One Cloudflare Worker (`learn-mcp-step-04`) is both the **MCP server** (`/mcp`) and the **OAuth authorization server** (Better Auth at `/api/auth/*`, plus `/sign-in` and `/consent` pages). Routing is in `src/index.ts`.
+- Flow (details in section 1): `/mcp` without a token returns 401 with `resource_metadata`, then discovery, DCR registration, sign-in and consent, code plus PKCE verifier exchanged for an `at+jwt` access token, then every `/mcp` call passes through `protectMcp` (`src/identity.ts`) before `createServer(ctx)` registers the tools for that one verified identity.
+- The MCP handler is stateless: `createMcpHandler(createServer)` is created once at module level, and only after `protectMcp` passes does it call `createServer` with the verified identity in `authInfo`. Notes live in KV and auth data in D1; nothing is kept in Worker memory between requests.
+
+### 13.2 Better Auth, OAuth and JWT
+
+- **Better Auth 1.7.29** (`src/auth.ts`) with three plugins: `mcp()` (OAuth provider for MCP clients: metadata, DCR, authorize, token), `jwt` (signs access tokens with a key pair stored in D1 `jwks`; the live key is EdDSA/Ed25519 and its private key is encrypted with `BETTER_AUTH_SECRET`), and `organization` (companies and roles).
+- **OAuth 2.1 with PKCE S256** (`plain` refused). The user proves who they are on our sign-in page and approves the client on our consent page.
+- **The access token** is a JWT with `typ: at+jwt`, issuer `…/api/auth`, audience `…/mcp`, `sub` (user), `azp` (client) and our `org_id` claim (added in `src/auth.ts`, `ORG_CLAIM`).
+- **Verification** (`src/identity.ts`): `requireMcpAuth` checks signature, issuer, audience, expiry and `azp`; my own code then requires `typ: at+jwt`, a safe `sub` and `org_id` (table in section 9).
+
+### 13.3 D1 and KV responsibilities
+
+- **D1 `learn-mcp-step-04-auth`: auth data only.** Users, sessions, companies, members and roles, OAuth clients, consents, refresh tokens and signing keys (`migrations/0001_better_auth.sql`). It is read on every `/mcp` request to re-check membership and role.
+- **KV `learn-mcp-step-04-notes`: the notes.** Small, read-mostly data. Every key starts with `org:<orgId>:user:<userId>:` built from the verified token (key layout in section 3).
+- Why split: auth data needs relational queries and strong consistency (memberships, roles); notes are simple key-value records. Business data moves to Neon from Step 05.
+
+### 13.4 MCP tools
+
+| Tool | Purpose | Annotations |
+|---|---|---|
+| `list_notes` | List the caller's own notes, optionally for one account | read-only, idempotent |
+| `get_note` | Read one of the caller's notes by ID | read-only, idempotent |
+| `create_note` | Save a new note for the caller | not read-only, not destructive |
+| `delete_note` | Delete one of the caller's notes by ID | destructive, idempotent |
+| `list_company_members` | Admin only: list the members and roles of the caller's company | read-only, idempotent |
+
+Also from Step 03, now scoped per user: the `note://{id}` resources and the `summarize_notes` prompt. No tool, resource or prompt takes a user or company ID as input.
+
+### 13.5 Authentication, authorization and tenant isolation
+
+- **Authentication:** who is calling comes only from a verified access token (`sub`).
+- **Company:** fixed when the user connects (from the session or the membership created at sign-up), stored with the consent and signed into `org_id`. Never taken from tool input; an extra `orgId` argument is ignored (tested).
+- **Authorization:** role re-read from D1 on every request, so a removal (HTTP 403 before any tool runs) or a demotion (admin tool returns `Forbidden (403)`) works on the next call.
+- **Isolation:** KV keys are prefixed with company and user, so another company and another user in the same company see nothing (`tenant-isolation.test.ts`, 16 tests; mutation check: removing the user from the prefix failed 6 tests).
+- **Tenant-isolation decision to explain:** notes are private per user, not shared per company, and the role comes from D1, not the token.
+
+### 13.6 Security decisions and limitations
+
+- Decisions: exact callback allowlist on top of DCR, CIMD off (no DNS pinning on Workers, section 6), strict page headers (CSP, `frame-ancestors 'none'`), `trustedOrigins`, logs without note text, secrets only in `.dev.vars` (ignored) and Wrangler secrets.
+- Limitations to admit (section 11): open DCR, unverified emails, per-isolate rate limiting, some token checks without an independent test (section 9), the Claude `Bad Gateway` retries not investigated.
+- Incident to explain honestly (section 10): an archive was committed; the local secret was rotated; the local secret could not decrypt the live signing key, consistent with production using a separate secret.
+
+### 13.7 Testing and deployment evidence
+
+- `npm run typecheck` exit 0 and `npm test` 136/136 in 6 files (section 4.1), plus mutation checks.
+- Local: MCP Inspector sign-in and tool calls (section 4.2).
+- Live: metadata, 401 and page headers checked (section 4.3); full tool sequence in Claude and ChatGPT (sections 4.4 and 4.5) with screenshots `claude.png`, `chatgpt.png`, `consent.PNG` and `signin.PNG` (section 5); DCR registrations confirmed in D1 (section 4.6).
+- Live URL: `https://learn-mcp-step-04.mcp-bootcamp.workers.dev/mcp`.
+
+### 13.8 Five-minute demonstration outline (plan)
+
+1. **0:00–0:30, the problem:** Stockroom needs each user signed in, tied to a company and role, and seeing only their own notes.
+2. **0:30–1:30, live MCP call:** in Claude (or ChatGPT), with the connector to `https://learn-mcp-step-04.mcp-bootcamp.workers.dev/mcp` already added, ask it to create a note, then list notes and list company members as admin. Expand the tool call so the request and the structured response are visible.
+3. **1:30–2:15, token verification:** open `src/identity.ts` (`protectMcp`): `requireMcpAuth` checks signature (our D1 `jwks` key), issuer, audience `…/mcp`, expiry and `azp`; my own checks require `typ: at+jwt`, a safe `sub` and the `org_id` claim. Without a token, `/mcp` returns 401 with `resource_metadata`.
+4. **2:15–2:45, D1 membership and role check:** still in `protectMcp`, the user's membership and role in that company are read from D1 on every request; a missing membership is refused with HTTP 403 before any tool runs. `createServer` then receives only the verified `{ userId, orgId, role }`.
+5. **2:45–3:30, KV tenant-prefixed storage:** in `src/notes-store.ts`, `create_note` writes under `org:<orgId>:user:<userId>:note:…` (plus the `…:id:<noteId>` locator), and every list is a prefix search on the same `org:<orgId>:user:<userId>:` prefix, so no tool input can choose another company or user.
+6. **3:30–4:15, isolation test:** run or show `test/tenant-isolation.test.ts`: another company (Bilal) and another user in the same company (Chanda) cannot list, get, delete or read Ayesha's note, extra arguments naming her company or user ID are ignored, a demotion takes effect on the next call, and a removed member gets 403. Mention the mutation check (removing the user from the prefix failed 6 tests).
+7. **4:15–5:00, one change I made:** CIMD kept off instead of trusting a hostname allowlist; exact callback URLs; extra token checks (question 9 below).
+
+### 13.9 Likely reviewer questions
 
 Questions a reviewer may ask, with short answers to put in my own words:
 
 1. **Why not a shared API key?** It cannot tell people apart, cannot be limited per user and is hard to revoke. OAuth gives each user their own revocable token.
-2. **What happens on the first call?** `/mcp` returns 401 with a `resource_metadata` link. The client reads the protected-resource and auth-server metadata, registers (DCR), sends the user to `/sign-in` and `/consent`, and swaps the code plus PKCE verifier for an access token.
+2. **What happens on the first call?** `/mcp` returns 401 with a `resource_metadata` link. The client reads the protected-resource and auth-server metadata, registers (DCR), sends the user to `/sign-in` and `/consent`, and swaps the code plus PKCE verifier for an access token. Why MCP at all: it is the open protocol that both Claude and ChatGPT speak, so one server exposes its tools, resources and prompts to both clients without a separate integration for each.
 3. **Where does the company come from?** From the signed-in session when the user connects. It is stored with the consent and signed into the token as `org_id`. Never from a tool argument.
-4. **What stops another company's data from coming back?** Every KV key starts with `org:<orgId>:user:<userId>:` built from the verified token, and lists only use that prefix. `tenant-isolation.test.ts` proves it for another company and for another user in the same company.
-5. **Why check the role in D1 on every request?** So removal or demotion takes effect on the next call, not when the token expires. Two tests prove it.
+4. **What stops another company's data from coming back?** Every KV key starts with `org:<orgId>:user:<userId>:` built from the verified token, and lists only use that prefix. `tenant-isolation.test.ts` proves it for another company and for another user in the same company. The split of stores matters here: D1 holds Better Auth's identity and company data (users, companies, memberships and roles, plus OAuth clients, consents, refresh tokens and signing keys); KV holds only the notes.
+5. **Why check the role in D1 on every request?** So removal or demotion takes effect on the next call, not when the token expires. Two tests prove it. This is the line between authentication and authorization: authentication (the verified token) establishes who the user is; authorization checks, on every request, that they still have membership in the token's company and the role the tool needs (admin for `list_company_members`).
 6. **Why `typ: at+jwt` and the exact audience?** So an ID token or a token for another API, even if signed by us, cannot call tools.
 7. **What does PKCE protect?** A stolen authorization code is useless without the verifier, which only the real client has.
 8. **Why is CIMD off?** No DNS pinning on Workers, so a malicious client-ID URL could be rebound to an internal address. DCR is used instead.
 9. **One change I made to what Claude proposed:** Claude first proposed enabling CIMD with a hostname allowlist. I refused to treat that as equal to DNS pinning and kept CIMD off in production. I also required exact callback URLs instead of hostnames, and verified token type, issuer, the `/mcp` audience and expiry.
 10. **What is the difference between SSO and EMA?** SSO changes how a person signs in. EMA lets the company's identity provider authorize the AI app for its staff with an ID-JAG, without a consent click.
+11. **Walk me through what happens inside the Worker on one tool call.** The request hits `/mcp` and goes to `protectMcp` in `src/identity.ts` first. Better Auth's `requireMcpAuth` verifies the JWT's signature against our own signing key (the `jwks` table in D1, read in-process, not over HTTP), the issuer `…/api/auth`, the audience `…/mcp`, the expiry and the `azp` claim. Then my own code requires `typ: at+jwt`, a safe `sub` and the `org_id` claim, and reads the user's membership and role for that company from D1; no membership means HTTP 403. Only then does the handler call `createServer` with `{ userId, orgId, role }`. The handler comes from `createMcpHandler`, created once at module level, and it is stateless: nothing about the user is kept in Worker memory between requests, so every request is checked from scratch.
+12. **How do you know it works, and what is not proven?** `npm test` runs 136 tests in the Workers runtime with the real D1 migration applied (section 4.1): the full OAuth flow (`auth-flow.test.ts`), forged, `alg: none`, expired and ID tokens rejected and PKCE and callback rules (`auth-security.test.ts`), and isolation and roles (`tenant-isolation.test.ts`). I also broke the code on purpose (mutation checks) to make sure the tests fail. Live, I checked the metadata and the 401, and ran the full tool sequence in Claude and ChatGPT (sections 4.3 to 4.5). It is deployed with `npm run deploy` (`wrangler deploy`) as its own Worker, `learn-mcp-step-04`, so the earlier steps stay live, and `BETTER_AUTH_SECRET` was set with `wrangler secret put`, never committed. Not proven: the issuer, `azp`, `typ` and `sub` checks have no independent test (section 9), and isolation was proven by the automated tests only, not with a second live account.
+13. **Tell me about the archive you committed.** I accidentally committed and pushed a 98 MiB `step-04-auth.rar` in `34127bd`. Its file list includes `step-04-auth/.dev.vars`, so I treated my local secret as exposed. I removed the archive from Git tracking (staged with `git rm --cached`; the cleanup commit that records this is still pending until I create it) and rotated the local `BETTER_AUTH_SECRET`. I did not rotate production, because a read-only check found that the local secret could not decrypt the live signing key, which is consistent with production using a separate secret. The archive is still in the history of `34127bd`; I chose not to rewrite history. Lesson: check the file list for large or binary files before every commit (section 10).
