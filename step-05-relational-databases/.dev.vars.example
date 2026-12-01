@@ -1,0 +1,18 @@
+# Copy this file to .dev.vars (git-ignored) for `npm run dev`. Never commit .dev.vars.
+#
+# A long random secret that signs cookies and OAuth requests. Generate your own,
+# for example with:  node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+# Use a DIFFERENT value in production (set with `wrangler secret put BETTER_AUTH_SECRET`).
+BETTER_AUTH_SECRET=replace-with-a-long-random-local-secret
+
+# Local base URL: overrides the deployed URL in wrangler.jsonc while developing.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon Postgres connection string for your step-05 DEV branch (Neon console:
+# Connect). Never commit the real value. Production uses `wrangler secret put DATABASE_URL`.
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require"
+
+# Only for `npm run test:db`: the id (br-...) of the Neon DEV branch that
+# DATABASE_URL points to. The integration test refuses to run on any other branch.
+# Not a secret. Find it in the Neon console (Branches) or with `npm run db:status`.
+NEON_DEV_BRANCH_ID=br-your-dev-branch-id
