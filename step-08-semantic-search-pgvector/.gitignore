@@ -1,0 +1,5 @@
+.vitest/
+.dev.vars
+.env.embed
+MANUAL-ACTIONS.md
+PROGRESS-LOG.md

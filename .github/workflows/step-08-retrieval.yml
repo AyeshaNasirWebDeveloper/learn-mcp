@@ -1,0 +1,37 @@
+# Step 08: CI for search by meaning. Runs on every push and pull request that
+# touches the step folder, in this fork only. It needs NO secrets: the
+# retrieval eval and the unit tests use the deterministic test embedder
+# (EMBEDDER=test, remoteBindings: false), so nothing calls Cloudflare or Neon.
+# The build fails if found-in-top-3 or correct abstentions drop below the
+# acceptance values in evals/retrieval.json, or if any test fails.
+name: step-08 retrieval
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval
+      - name: Type-check
+        run: npm run typecheck
+      - name: Unit and cross-tenant tests (Workers runtime, no network)
+        run: npm test
