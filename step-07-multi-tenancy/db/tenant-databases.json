@@ -1,0 +1,7 @@
+{
+  "comment": "Every Neon database that holds tenant data, on THIS step's branch. scripts/migrate-all.mjs migrates each one; the tenant router (src/tenant-router.ts) reaches each one through the Hyperdrive binding named here. Database names only: no hosts, users or passwords.",
+  "databases": [
+    { "name": "shared", "database": "neondb", "binding": "HYPERDRIVE", "tier": "shared" },
+    { "name": "enterprise", "database": "stockroom_enterprise", "binding": "HYPERDRIVE_ENTERPRISE", "tier": "dedicated" }
+  ]
+}

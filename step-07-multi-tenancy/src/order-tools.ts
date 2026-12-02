@@ -1,0 +1,280 @@
+// Step 06 order tools: list_orders (paged), get_sales_summary and create_order.
+//
+// - The company is identity.orgId from the verified token. It is passed to
+//   forTenant (which sets app.tenant_id for row-level security) AND written as
+//   $1 in every query, so a missing WHERE clause would still be caught by RLS,
+//   and RLS being off would still be caught by the WHERE clause.
+// - "Not found" is the same sentence whether the row does not exist or belongs
+//   to another company (RLS hides other companies' rows, so the query cannot
+//   tell the difference either).
+// - Any database failure becomes a fixed, safe message (toSafeError).
+import { randomBytes } from "node:crypto";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import { toSafeError, type Query, type TenantDb } from "./db";
+import type { TenantContext } from "./tenant";
+import {
+  createOrderInputSchema,
+  createOrderOutputSchema,
+  listOrdersInputSchema,
+  listOrdersOutputSchema,
+  salesSummaryInputSchema,
+  salesSummaryOutputSchema,
+} from "./order-schemas";
+
+function toolError(text: string): CallToolResult {
+  return { isError: true, content: [{ type: "text", text }] };
+}
+
+/** A recoverable problem found inside a write transaction: rolls it back, then becomes a tool error. */
+class UserFacingError extends Error {}
+
+async function guardedDb(tool: string, run: () => Promise<CallToolResult>): Promise<CallToolResult> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof UserFacingError) return toolError(error.message);
+    const safe = toSafeError(error);
+    // Only the tool name and the Postgres error code are logged, never rows.
+    console.error("order tool failed", { tool, code: safe.code ?? "none" });
+    return toolError(`${safe.message} Try again in a moment.`);
+  }
+}
+
+// ---------- cursor (keyset pagination) ----------
+
+type Cursor = { d: string; i: string };
+
+export function encodeCursor(cursor: Cursor): string {
+  return btoa(JSON.stringify(cursor)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** Returns the cursor, or null when it is not one we issued (never trusted as SQL). */
+export function decodeCursor(text: string): Cursor | null {
+  try {
+    const json = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+    const value = JSON.parse(json) as Partial<Cursor>;
+    if (typeof value.d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.d)) return null;
+    if (typeof value.i !== "string" || value.i.length === 0 || value.i.length > 100) return null;
+    return { d: value.d, i: value.i };
+  } catch {
+    return null;
+  }
+}
+
+// ---------- fixed SQL ----------
+
+export const LIST_ORDERS_SQL = `
+SELECT o.order_id,
+       o.order_date,
+       o.customer_id,
+       c.name AS customer_name,
+       (SELECT count(*) FROM public.order_items AS li
+         WHERE li.org_id = o.org_id AND li.order_id = o.order_id)::int AS lines,
+       (SELECT coalesce(sum(li.quantity * li.unit_price), 0) FROM public.order_items AS li
+         WHERE li.org_id = o.org_id AND li.order_id = o.order_id)::numeric(14,2)::text AS total
+FROM public.orders AS o
+JOIN public.customers AS c ON c.org_id = o.org_id AND c.customer_id = o.customer_id
+WHERE o.org_id = $1
+  AND ($2::date IS NULL OR o.order_date >= $2::date)
+  AND ($3::date IS NULL OR o.order_date < $3::date)
+  AND ($4::bigint IS NULL OR o.customer_id = $4::bigint)
+  AND ($5::bigint IS NULL OR EXISTS (
+        SELECT 1 FROM public.order_items AS f
+         WHERE f.org_id = o.org_id AND f.order_id = o.order_id AND f.product_id = $5::bigint))
+  AND ($6::date IS NULL OR (o.order_date, o.order_id) < ($6::date, $7::text))
+ORDER BY o.order_date DESC, o.order_id DESC
+LIMIT $8`;
+
+// `id` is the product or customer id, so the model can pass it to create_order
+// or list_orders (months have no id).
+// Ranking must use the NUMERIC sum: the `revenue` column is text (for exact
+// decimals in JSON), and sorting text would put "9790.00" above "58860.00".
+const BY_REVENUE = "sum(i.quantity * i.unit_price) DESC, key";
+const SUMMARY_KEY = {
+  month: { key: "to_char(date_trunc('month', o.order_date), 'YYYY-MM')", id: "NULL::bigint", join: "", order: "key" },
+  product: {
+    key: "p.name",
+    id: "p.product_id",
+    join: "JOIN public.products AS p ON p.org_id = i.org_id AND p.product_id = i.product_id",
+    order: BY_REVENUE,
+  },
+  customer: {
+    key: "c.name",
+    id: "c.customer_id",
+    join: "JOIN public.customers AS c ON c.org_id = o.org_id AND c.customer_id = o.customer_id",
+    order: BY_REVENUE,
+  },
+} as const;
+
+/** The fixed summary query for one grouping (no input reaches the SQL text). */
+export function summarySql(groupBy: keyof typeof SUMMARY_KEY): string {
+  const g = SUMMARY_KEY[groupBy];
+  return `
+SELECT ${g.key} AS key,
+       ${g.id} AS id,
+       count(DISTINCT o.order_id)::int AS orders,
+       sum(i.quantity)::int AS units,
+       sum(i.quantity * i.unit_price)::numeric(14,2)::text AS revenue
+FROM public.orders AS o
+JOIN public.order_items AS i ON i.org_id = o.org_id AND i.order_id = o.order_id
+${g.join}
+WHERE o.org_id = $1 AND o.order_date >= $2::date AND o.order_date < $3::date
+GROUP BY 1, 2
+ORDER BY ${g.order}
+LIMIT $4`;
+}
+
+export const SUMMARY_TOTALS_SQL = `
+SELECT count(DISTINCT o.order_id)::int AS orders,
+       coalesce(sum(i.quantity), 0)::int AS units,
+       coalesce(sum(i.quantity * i.unit_price), 0)::numeric(14,2)::text AS revenue
+FROM public.orders AS o
+JOIN public.order_items AS i ON i.org_id = o.org_id AND i.order_id = o.order_id
+WHERE o.org_id = $1 AND o.order_date >= $2::date AND o.order_date < $3::date`;
+
+export const FIND_CUSTOMER_SQL = `SELECT customer_id, name FROM public.customers WHERE org_id = $1 AND customer_id = $2::bigint`;
+export const FIND_PRODUCTS_SQL = `SELECT product_id, name, unit_price::text AS unit_price FROM public.products WHERE org_id = $1 AND product_id = ANY($2::bigint[])`;
+export const INSERT_ORDER_SQL = `INSERT INTO public.orders (org_id, order_id, customer_id, order_date) VALUES ($1, $2, $3::bigint, $4::date)`;
+// The price is copied from the catalog INSIDE the same transaction (step 5 design:
+// order_items.unit_price is the price at the time of sale).
+export const INSERT_LINE_SQL = `
+INSERT INTO public.order_items (org_id, order_id, product_id, quantity, unit_price)
+SELECT $1, $2, p.product_id, $4::int, p.unit_price
+FROM public.products AS p
+WHERE p.org_id = $1 AND p.product_id = $3::bigint`;
+export const ORDER_TOTAL_SQL = `SELECT coalesce(sum(quantity * unit_price), 0)::numeric(14,2)::text AS total FROM public.order_items WHERE org_id = $1 AND order_id = $2`;
+
+/** A new order id: WEB-YYYYMMDD-<8 hex>. Random, so two calls never collide in practice. */
+export function newOrderId(date: string): string {
+  return `WEB-${date.replace(/-/g, "")}-${randomBytes(4).toString("hex").toUpperCase()}`;
+}
+
+const quote = (value: unknown): string => JSON.stringify(String(value));
+
+// ---------- tools ----------
+
+export function registerOrderTools(server: McpServer, identity: TenantContext, db: TenantDb): void {
+  server.registerTool(
+    "list_orders",
+    {
+      title: "List orders",
+      description:
+        "List YOUR company's orders, newest first, one page at a time: order id, date, customer, number of lines and total (PKR). Optional filters: date range (from inclusive, to exclusive), customer_id, product_id. Pass next_cursor from the previous answer (with the same filters) to get the next page; next_cursor is null on the last page.",
+      inputSchema: listOrdersInputSchema,
+      outputSchema: listOrdersOutputSchema,
+      annotations: { title: "List orders", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    ({ from, to, customer_id, product_id, limit, cursor }) =>
+      guardedDb("list_orders", async () => {
+        const after = cursor === undefined ? null : decodeCursor(cursor);
+        if (cursor !== undefined && after === null) {
+          return toolError("That cursor is not valid. Call list_orders again without a cursor to start from the first page.");
+        }
+        const [rows] = await db.read([
+          {
+            text: LIST_ORDERS_SQL,
+            params: [identity.orgId, from ?? null, to ?? null, customer_id ?? null, product_id ?? null, after?.d ?? null, after?.i ?? null, limit + 1],
+          },
+        ]);
+        const page = rows.slice(0, limit).map((row) => ({
+          order_id: String(row.order_id),
+          order_date: String(row.order_date),
+          customer_id: Number(row.customer_id),
+          customer_name: String(row.customer_name),
+          lines: Number(row.lines),
+          total: String(row.total),
+        }));
+        const last = page[page.length - 1];
+        const next_cursor = rows.length > limit && last ? encodeCursor({ d: last.order_date, i: last.order_id }) : null;
+        const lines = page.map((o) => `- ${o.order_id} | ${o.order_date} | ${quote(o.customer_name)} (#${o.customer_id}) | ${o.lines} line(s) | ${o.total}`);
+        const text =
+          page.length === 0
+            ? "No orders match."
+            : `${page.length} order(s):\n${lines.join("\n")}${next_cursor ? `\nMore orders: call list_orders again with the same filters and cursor "${next_cursor}".` : "\nThis is the last page."}`;
+        return { content: [{ type: "text", text }], structuredContent: { orders: page, next_cursor } };
+      }),
+  );
+
+  server.registerTool(
+    "get_sales_summary",
+    {
+      title: "Sales summary",
+      description:
+        "Total YOUR company's sales by month, by product or by customer for a date range (from inclusive, to exclusive, at most 366 days; default all of 2025): orders, units and revenue (PKR) per group, plus overall totals. Products and customers are ranked by revenue; months are in date order.",
+      inputSchema: salesSummaryInputSchema,
+      outputSchema: salesSummaryOutputSchema,
+      annotations: { title: "Sales summary", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    ({ group_by, from, to, limit }) =>
+      guardedDb("get_sales_summary", async () => {
+        const [groups, totalsRows] = await db.read([
+          { text: summarySql(group_by), params: [identity.orgId, from, to, limit] },
+          { text: SUMMARY_TOTALS_SQL, params: [identity.orgId, from, to] },
+        ]);
+        const rows = groups.map((row) => ({
+          key: String(row.key),
+          id: row.id === null || row.id === undefined ? null : Number(row.id),
+          orders: Number(row.orders),
+          units: Number(row.units),
+          revenue: String(row.revenue),
+        }));
+        const t = totalsRows[0] ?? {};
+        const totals = { orders: Number(t.orders ?? 0), units: Number(t.units ?? 0), revenue: String(t.revenue ?? "0.00") };
+        const text = `Sales by ${group_by}, ${from} up to ${to}:\n${
+          rows.length === 0 ? "(no sales)" : rows.map((r) => `- ${quote(r.key)}${r.id === null ? "" : ` (${group_by} id ${r.id})`}: ${r.orders} order(s), ${r.units} unit(s), ${r.revenue}`).join("\n")
+        }\nTotal: ${totals.orders} order(s), ${totals.units} unit(s), ${totals.revenue}`;
+        return { content: [{ type: "text", text }], structuredContent: { group_by, from, to, rows, totals } };
+      }),
+  );
+
+  server.registerTool(
+    "create_order",
+    {
+      title: "Create an order",
+      description:
+        "Create a new order for YOUR company: one customer (customer_id) and 1-20 lines of product_id and quantity. Each line's price is copied from the product's current catalog price. The order and all its lines are saved together in one transaction, or nothing is saved. Use list_orders or get_sales_summary to find customer and product ids. Each call creates a NEW order, so do not repeat a call that succeeded.",
+      inputSchema: createOrderInputSchema,
+      outputSchema: createOrderOutputSchema,
+      annotations: { title: "Create an order", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    ({ customer_id, order_date, items }) =>
+      guardedDb("create_order", async () => {
+        const date = order_date ?? new Date().toISOString().slice(0, 10);
+        const result = await db.write(async (query: Query) => {
+          const [customer] = await query(FIND_CUSTOMER_SQL, [identity.orgId, customer_id]);
+          if (!customer) {
+            // Same sentence for "does not exist" and "belongs to another company".
+            throw new UserFacingError(`No customer with id ${customer_id} was found. Check the id with list_orders and try again.`);
+          }
+          const ids = items.map((item) => item.product_id);
+          const products = await query(FIND_PRODUCTS_SQL, [identity.orgId, ids]);
+          const found = new Map(products.map((p) => [Number(p.product_id), p]));
+          const missing = ids.filter((pid) => !found.has(pid));
+          if (missing.length > 0) {
+            throw new UserFacingError(`No product with id ${missing.join(", ")} was found. Check the ids with get_sales_summary (group_by product) and try again.`);
+          }
+          const orderId = newOrderId(date);
+          await query(INSERT_ORDER_SQL, [identity.orgId, orderId, customer_id, date]);
+          for (const item of items) {
+            await query(INSERT_LINE_SQL, [identity.orgId, orderId, item.product_id, item.quantity]);
+          }
+          const [{ total }] = await query(ORDER_TOTAL_SQL, [identity.orgId, orderId]);
+          return {
+            order_id: orderId,
+            order_date: date,
+            customer_id,
+            customer_name: String(customer.name),
+            lines: items.map((item) => {
+              const p = found.get(item.product_id) ?? {};
+              return { product_id: item.product_id, product_name: String(p.name), quantity: item.quantity, unit_price: String(p.unit_price) };
+            }),
+            total: String(total),
+          };
+        });
+        const text = `Created order ${result.order_id} on ${result.order_date} for ${quote(result.customer_name)} (#${result.customer_id}):\n${result.lines
+          .map((l) => `- ${quote(l.product_name)} x ${l.quantity} at ${l.unit_price}`)
+          .join("\n")}\nTotal: ${result.total}`;
+        return { content: [{ type: "text", text }], structuredContent: result };
+      }),
+  );
+}

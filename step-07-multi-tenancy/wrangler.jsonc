@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-12-02",
+  // Gives us the public https://learn-mcp-step-07.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth and tenancy-control data: Better Auth's users, sessions,
+  // companies, members, OAuth clients and signing keys, plus the `tenant`
+  // table (migration 0002: which isolation tier and database each company
+  // uses). Step 07 has its OWN database, learn-mcp-step-07-auth (region EEUR),
+  // so Step 05/06's graded auth data is never touched. Business data lives in Neon.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "f03be9ae-a8f2-48c5-bec6-7c8ad1af390c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pooled connections to Neon, one config PER TENANT DATABASE,
+  // both as the connector role stockroom_app (no BYPASSRLS) on the step-07
+  // branch, both with query caching DISABLED (a cache does not see the
+  // per-transaction company setting; book lesson 19.9). The tenant router
+  // (src/tenant-router.ts) is the only code that picks one.
+  //   HYPERDRIVE             learn-mcp-step-07-shared      -> database neondb (shared tier, RLS pool)
+  //   HYPERDRIVE_ENTERPRISE  learn-mcp-step-07-enterprise  -> database stockroom_enterprise (dedicated tier)
+  // Locally, `wrangler dev` needs CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> for each.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "bfb422079e4040d19304d0a7df20579f" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "2fc77700eb734b3f9b42d1934f557d77" }
+  ],
+  // Per-company settings cache: org:<orgId>:settings (tenantKey), cleared on update.
+  "kv_namespaces": [
+    { "binding": "SETTINGS_CACHE", "id": "4e196c00e90e4685a961fa8e45137f67" }
+  ],
+  // Public settings (not secrets). BETTER_AUTH_SECRET is a SECRET: set it with
+  // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.mcp-bootcamp.workers.dev",
+    // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
+    // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
+    "CIMD_ENABLED": "false"
+  }
+}

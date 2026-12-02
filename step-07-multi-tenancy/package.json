@@ -1,0 +1,49 @@
+{
+  "name": "learn-mcp-step-07",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 07: the Step 06 sales server made multi-tenant (tenant context, tenant router for shared and dedicated databases, company settings and members, cross-tenant tests)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "db:status": "node --env-file=.dev.vars scripts/migrate.mjs status",
+    "db:migrate": "node --env-file=.dev.vars scripts/migrate.mjs up",
+    "db:generate:flat-sales": "node scripts/generate-flat-sales.mjs --stats",
+    "db:demo:anomalies": "node --env-file=.dev.vars scripts/run-sql.mjs db/demos/anomalies.sql",
+    "db:demo:reconcile": "node --env-file=.dev.vars scripts/run-sql.mjs db/demos/reconcile.sql",
+    "db:demo:cross-org": "node --env-file=.dev.vars scripts/run-sql.mjs db/demos/cross-org-fk.sql",
+    "test:db": "node --env-file=.dev.vars node_modules/vitest/vitest.mjs run --config vitest.db.config.ts",
+    "db:seed:company": "node --env-file=.dev.vars scripts/seed-company.mjs",
+    "db:app-password": "node --env-file=.dev.vars scripts/set-app-role-password.mjs",
+    "test:matrix": "node --env-file=.dev.vars node_modules/vitest/vitest.mjs run --config vitest.db.config.ts test/data-matrix.integration.test.ts",
+    "db:create-tenant-dbs": "node --env-file=.dev.vars scripts/create-tenant-databases.mjs",
+    "db:status:all": "node --env-file=.dev.vars scripts/migrate-all.mjs status",
+    "db:migrate:all": "node --env-file=.dev.vars scripts/migrate-all.mjs up",
+    "hyperdrive:create": "node --env-file=.dev.vars scripts/create-hyperdrive.mjs",
+    "tenant:setup": "node --env-file=.dev.vars scripts/setup-tenant.mjs",
+    "test:tenancy": "vitest run tests/tenancy",
+    "test:tenancy:db": "node --env-file=.dev.vars node_modules/vitest/vitest.mjs run --config vitest.db.config.ts tests/tenancy"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@neondatabase/serverless": "1.2.2",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.0"
+  }
+}
