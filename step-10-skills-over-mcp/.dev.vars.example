@@ -1,0 +1,42 @@
+# Copy this file to .dev.vars (git-ignored) for `npm run dev`. Never commit .dev.vars.
+#
+# A long random secret that signs cookies and OAuth requests. Generate your own,
+# for example with:  node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+# Use a DIFFERENT value in production (set with `wrangler secret put BETTER_AUTH_SECRET`).
+BETTER_AUTH_SECRET=replace-with-a-long-random-local-secret
+
+# Local base URL: overrides the deployed URL in wrangler.jsonc while developing.
+BETTER_AUTH_URL=http://localhost:8787
+
+# OWNER connection string (role neondb_owner) for your step-10 branch: Neon
+# console > Connect > branch step-10, database neondb, Connection pooling OFF (direct).
+# Used only by migrations and admin scripts. Never commit the real value.
+DATABASE_URL="postgresql://OWNER_ROLE:PASSWORD@HOST/DB?sslmode=require"
+
+# The id (br-...) of the Neon step-10 branch that DATABASE_URL points to. The DB
+# scripts and tests refuse to run on any other branch. Not a secret. Find it in
+# the Neon console (Branches) or with `npm run db:status`.
+NEON_DEV_BRANCH_ID=br-your-dev-branch-id
+
+# CONNECTOR connection string (role stockroom_app, no BYPASSRLS). Do not type
+# this by hand: `npm run db:app-password -- --branch <your dev br-id>` generates
+# a random 64-character password, sets it and writes this line for you (the
+# value is never printed). Add --rotate to replace an existing one.
+APP_DATABASE_URL="postgresql://stockroom_app:GENERATED_BY_SCRIPT@HOST/DB?sslmode=require"
+
+# Step 07: the dedicated tenant database (stockroom_enterprise) needs no extra
+# line here. Its connection strings are derived from DATABASE_URL and
+# APP_DATABASE_URL by swapping the database name (db/tenant-databases.json).
+# For `wrangler dev`, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE and
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE in your shell.
+
+# Step 08: nothing new in THIS file. The Worker embeds through the AI binding
+# (wrangler.jsonc), which needs no token. Only the local scripts `npm run embed`,
+# `npm run eval:retrieval:real` and `npm run eval:hybrid` call Workers AI over
+# its REST API, with a token kept in a SEPARATE git-ignored file, .env.embed:
+#
+#   WORKERS_AI_API_TOKEN=replace-with-a-token-that-has-only-Workers-AI-Read-and-Edit
+#   WORKERS_AI_ACCOUNT_ID=your-32-character-cloudflare-account-id
+#
+# It is deliberately NOT named CLOUDFLARE_API_TOKEN: Wrangler would pick that
+# up and use it for deploys too.
