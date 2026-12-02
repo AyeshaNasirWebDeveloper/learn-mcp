@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-11-29",
+  // Gives us the public https://learn-mcp-step-06.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth data (users, sessions, companies, members, OAuth clients
+  // and signing keys), bound as AUTH_DB. Step 05 has its OWN database,
+  // "learn-mcp-step-05-auth" (created with `wrangler d1 create`, region EEUR),
+  // so Step 04's graded auth data is never touched. Business data (sales) lives
+  // in Neon Postgres, not in D1. Tests and local dev use a simulated D1 unless
+  // you pass --remote.
+  // STEP 06 DECISION (2026-12-01): Step 06 deliberately REUSES Step 05's auth
+  // database (learn-mcp-step-05-auth). No new D1 database is created; only
+  // business data moves to the step-06 Neon branches.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "e142fcc0-ac40-4412-9bd0-8f244225cfb4",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pooled connections from the Worker to Neon. This is the DEV
+  // config "learn-mcp-step-06-dev": role stockroom_app (no BYPASSRLS) on the
+  // step-06-dev branch, with query caching DISABLED (a cache does not see the
+  // per-transaction company setting, so it could return one company's rows to
+  // another; book lesson 19.9). The connection string lives in Cloudflare, not
+  // here. Locally, `wrangler dev` needs
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (see NOTES.md).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "b804a8957bf640769079060e036ccb37"
+    }
+  ],
+  // Public settings (not secrets). BETTER_AUTH_SECRET is a SECRET: set it with
+  // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
+  "vars": {
+    // The deployed public URL. Locally, .dev.vars overrides it with
+    // http://localhost:8787. Every token's issuer and audience is built from it.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.mcp-bootcamp.workers.dev",
+    // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
+    // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
+    "CIMD_ENABLED": "false"
+  }
+}
