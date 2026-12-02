@@ -1,0 +1,8 @@
+.vitest/
+.dev.vars
+.env.embed
+MANUAL-ACTIONS.md
+PROGRESS-LOG.md
+
+# Step 09: generated widget pages (npm run build:widgets rebuilds them)
+src/ui/generated/
