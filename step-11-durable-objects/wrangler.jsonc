@@ -1,0 +1,71 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-11",
+  "main": "src/index.ts",
+  // Step 09: the widget pages are generated into src/ui/generated/ by
+  // `npm run build:widgets`, which dev, test, typecheck and deploy run first.
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-12-02",
+  // Gives us the public https://learn-mcp-step-11.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth and tenancy-control data: Better Auth's users, sessions,
+  // companies, members, OAuth clients and signing keys, plus the `tenant`
+  // table (migration 0002: which isolation tier and database each company
+  // uses). Step 11 has its OWN database, learn-mcp-step-11-auth,
+  // so the graded Step 07 to 10 auth data is never touched. Business data lives in Neon.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-11-auth",
+      "database_id": "5f2c90f4-9626-4dbd-b11a-0208353f805f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pooled connections to Neon, one config PER TENANT DATABASE,
+  // both as the connector role stockroom_app (no BYPASSRLS) on the step-11
+  // branch, both with query caching DISABLED (a cache does not see the
+  // per-transaction company setting; book lesson 19.9). The tenant router
+  // (src/tenant-router.ts) is the only code that picks one.
+  //   HYPERDRIVE             learn-mcp-step-11-shared      -> database neondb (shared tier, RLS pool)
+  //   HYPERDRIVE_ENTERPRISE  learn-mcp-step-11-enterprise  -> database stockroom_enterprise (dedicated tier)
+  // Locally, `wrangler dev` needs CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> for each.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "559dcc2db76a4ec2aa86698459a15125" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "ddc228ea896c449ea87a20e76410d595" }
+  ],
+  // Per-company settings cache: org:<orgId>:settings (tenantKey), cleared on update.
+  "kv_namespaces": [
+    { "binding": "SETTINGS_CACHE", "id": "0dbdf9c82f254458ae7d365a182ba8ea" }
+  ],
+  // Step 11: Durable Objects. UserState (src/user-state.ts) is a class in THIS
+  // Worker, bound as USER_STATE. One object per user per company, named
+  // org:<orgId>:user:<userId> from the verified token (src/user-state-client.ts).
+  // It holds the user's draft order and their write-call count for the rate limit.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  // A Durable Object class is created by a migration. new_sqlite_classes = the
+  // SQLite storage backend (the one the Workers Free plan supports; it also
+  // gives the synchronous ctx.storage.kv API used here). Tags are applied once,
+  // in order; never edit or remove a tag that has been deployed.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 08: Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
+  // The Worker embeds questions and new policy documents through this binding;
+  // it needs no API token. Only the local `npm run embed` script uses a token.
+  "ai": { "binding": "AI" },
+  // Public settings (not secrets). BETTER_AUTH_SECRET is a SECRET: set it with
+  // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-11.rainbowdreamstoon.workers.dev",
+    // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
+    // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
+    "CIMD_ENABLED": "false",
+    // Which embedder the Worker uses: "workers-ai" (bge-m3, production) or
+    // "test" (the deterministic test embedder; unit tests set this).
+    "EMBEDDER": "workers-ai"
+  }
+}
