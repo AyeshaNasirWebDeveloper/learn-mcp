@@ -1,0 +1,19 @@
+{
+  // Type-checks the browser side: the React widgets in widgets/ (DOM, JSX).
+  // The Worker side is tsconfig.json. esbuild (scripts/build-widgets.mjs)
+  // bundles the widgets; TypeScript only checks them.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["widgets/**/*.ts", "widgets/**/*.tsx", "test/widgets/**/*.ts", "test/widgets/**/*.tsx", "vitest.widgets.config.ts"]
+}

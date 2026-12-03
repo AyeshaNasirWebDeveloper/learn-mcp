@@ -1,0 +1,39 @@
+# Step 12: CI for the Queues server (the Step 11 checks plus the CSV, producer, consumer, retry, dead-letter and run-time authority tests). Runs on every push and pull request that
+# touches the step folder, in this fork only. It needs NO secrets: the widget
+# build, the type-check and every test run offline (Workers runtime with fake
+# databases, the test embedder, and happy-dom for the React widgets).
+# The real-database tests (npm run test:db) need Neon credentials and are run
+# locally, not here.
+name: step-12 queues
+
+on:
+  push:
+    paths: ["step-12-queues/**", ".github/workflows/step-12-queues.yml"]
+  pull_request:
+    paths: ["step-12-queues/**", ".github/workflows/step-12-queues.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  queues:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-12-queues
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-12-queues/package-lock.json
+      - run: npm ci
+      - name: Bundle the skills folder and build the widgets (size-checked)
+        run: npm run build:skills && npm run build:widgets
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval
+      - name: Unit, cross-tenant, skills, Durable Object, order-import queue (producer, consumer, retry, DLQ, revoked authority), MCP Apps and widget tests (no network)
+        run: npm test
