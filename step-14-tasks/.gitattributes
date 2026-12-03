@@ -1,0 +1,3 @@
+# Keep SQL files LF on every checkout, so migration checksums never change
+# just because Git converted line endings (core.autocrlf on Windows).
+*.sql text eol=lf
