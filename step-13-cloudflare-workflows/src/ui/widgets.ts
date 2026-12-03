@@ -1,0 +1,73 @@
+// Step 09: the three MCP Apps widgets (UI resources) this server offers.
+//
+// How MCP Apps works here (book lesson 20.3):
+// 1. Each widget is a self-contained HTML page (React + the ext-apps App class,
+//    all inlined by scripts/build-widgets.mjs; nothing is loaded from a CDN).
+// 2. The server registers it as a resource with a ui:// URI and the MCP Apps
+//    MIME type, text/html;profile=mcp-app.
+// 3. A tool points to it with _meta.ui.resourceUri. The tool still returns
+//    plain DATA (text + structuredContent), never HTML. A host that supports
+//    MCP Apps reads the resource, renders it in a sandboxed iframe and passes
+//    the tool result to it (ontoolresult). A host that does not simply shows
+//    the text, so every tool keeps working everywhere.
+//
+// The HTML is the same for every company and every user: it contains code and
+// styles only, never data. Data reaches a widget only through tool results,
+// which are produced per request for the verified caller's company.
+import type { McpServer } from "@modelcontextprotocol/server";
+import { RESOURCE_MIME_TYPE, registerAppResource } from "@modelcontextprotocol/ext-apps/server";
+import { WIDGET_HTML, type WidgetFile } from "./generated/widget-html";
+
+type Widget = { uri: string; name: string; description: string; file: WidgetFile };
+
+export const WIDGETS = {
+  ordersTable: {
+    uri: "ui://stockroom/orders-table.html",
+    name: "Orders table",
+    description: "Interactive table of the signed-in company's orders (used by list_orders).",
+    file: "orders-table",
+  },
+  salesChart: {
+    uri: "ui://stockroom/sales-chart.html",
+    name: "Sales chart",
+    description: "Chart of the signed-in company's sales by month, product or customer (used by get_sales_summary).",
+    file: "sales-chart",
+  },
+  orderForm: {
+    uri: "ui://stockroom/order-form.html",
+    name: "Order form",
+    description: "Order-entry form that creates an order only when the user presses Create order (used by open_order_form).",
+    file: "order-form",
+  },
+} as const satisfies Record<string, Widget>;
+
+/** The _meta a tool needs so the host shows this widget with its result. */
+export function widgetMeta(widget: Widget): { ui: { resourceUri: string } } {
+  return { ui: { resourceUri: widget.uri } };
+}
+
+export function registerWidgetResources(server: McpServer): void {
+  for (const widget of Object.values(WIDGETS)) {
+    registerAppResource(
+      server,
+      widget.name,
+      widget.uri,
+      { description: widget.description, mimeType: RESOURCE_MIME_TYPE },
+      async () => ({
+        contents: [
+          {
+            uri: widget.uri,
+            mimeType: RESOURCE_MIME_TYPE,
+            text: WIDGET_HTML[widget.file],
+            // No csp block: the default is "block everything external", and
+            // these widgets need nothing external (no fetch, fonts, images or
+            // scripts from other origins). Every data call goes through
+            // app.callServerTool, i.e. back through this server's /mcp with
+            // the user's own token.
+            _meta: { ui: { prefersBorder: true } },
+          },
+        ],
+      }),
+    );
+  }
+}

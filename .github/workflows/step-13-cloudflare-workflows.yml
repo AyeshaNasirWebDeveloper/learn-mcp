@@ -1,0 +1,39 @@
+# Step 13: CI for the Workflows server (the Step 12 checks plus the sales-report Workflow: aggregation, lifecycle, retries, approval, run-time authority, report tools and the real local Workflows engine). Runs on every push and pull request that
+# touches the step folder, in this fork only. It needs NO secrets: the widget
+# build, the type-check and every test run offline (Workers runtime with fake
+# databases, the test embedder, and happy-dom for the React widgets).
+# The real-database tests (npm run test:db) need Neon credentials and are run
+# locally, not here.
+name: step-13 workflows
+
+on:
+  push:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13-cloudflare-workflows.yml"]
+  pull_request:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13-cloudflare-workflows.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-13-cloudflare-workflows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-13-cloudflare-workflows/package-lock.json
+      - run: npm ci
+      - name: Bundle the skills folder and build the widgets (size-checked)
+        run: npm run build:skills && npm run build:widgets
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval
+      - name: Unit, cross-tenant, skills, Durable Object, queue, sales-report Workflow (fake engine and real local engine), MCP Apps and widget tests (no network)
+        run: npm test
