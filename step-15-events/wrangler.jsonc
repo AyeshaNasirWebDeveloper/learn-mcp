@@ -1,0 +1,151 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while graded.
+  "name": "learn-mcp-step-15",
+  "main": "src/index.ts",
+  // Step 09: the widget pages are generated into src/ui/generated/ by
+  // `npm run build:widgets`, which dev, test, typecheck and deploy run first.
+  // The UTC date this step was created. Miniflare rejects dates later than today in UTC.
+  // No nodejs_compat flag: Node.js compatibility is on by default for
+  // compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-12-03",
+  // Gives us the public https://learn-mcp-step-15.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth and tenancy-control data: Better Auth's users, sessions,
+  // companies, members, OAuth clients and signing keys, plus the `tenant`
+  // table (migration 0002: which isolation tier and database each company
+  // uses). Step 15 has its OWN database, learn-mcp-step-15-auth,
+  // so the graded Step 07 to 12 auth data is never touched. Business data lives in Neon.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-15-auth",
+      "database_id": "fad609ab-6f72-4846-840f-4a25b4125fa8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pooled connections to Neon, one config PER TENANT DATABASE,
+  // both as the connector role stockroom_app (no BYPASSRLS) on the step-15
+  // branch, both with query caching DISABLED (a cache does not see the
+  // per-transaction company setting; book lesson 19.9). The tenant router
+  // (src/tenant-router.ts) is the only code that picks one.
+  //   HYPERDRIVE             learn-mcp-step-15-shared      -> database neondb (shared tier, RLS pool)
+  //   HYPERDRIVE_ENTERPRISE  learn-mcp-step-15-enterprise  -> database stockroom_enterprise (dedicated tier)
+  // Locally, `wrangler dev` needs CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> for each.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "871190bb1cbb42628d6bc717a4fffd00" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "79c7a6157a674bb8a9aa9abccb23c011" }
+  ],
+  // Per-company settings cache: org:<orgId>:settings (tenantKey), cleared on update.
+  "kv_namespaces": [
+    { "binding": "SETTINGS_CACHE", "id": "30088aba85c34165aa68e95364cd997d" }
+  ],
+  // Step 11: Durable Objects. UserState (src/user-state.ts) is a class in THIS
+  // Worker, bound as USER_STATE. One object per user per company, named
+  // org:<orgId>:user:<userId> from the verified token (src/user-state-client.ts).
+  // It holds the user's draft order and their write-call count for the rate limit.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  // A Durable Object class is created by a migration. new_sqlite_classes = the
+  // SQLite storage backend (the one the Workers Free plan supports; it also
+  // gives the synchronous ctx.storage.kv API used here). Tags are applied once,
+  // in order; never edit or remove a tag that has been deployed.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 12: Cloudflare Queues. THIS Worker is both the producer (the
+  // bulk_import_orders tool sends batches of 50 CSV rows) and the consumer
+  // (the queue() handler in src/index.ts). Both queue names start with
+  // learn-mcp-step-15- (each step has its own pair) so a later step that
+  // copies this file must rename them and can never consume another step's
+  // messages.
+  // Step 15: a second queue publishes events from the transactional outbox.
+  // The order tool only sends the event id; the consumer loads the event under
+  // its company's tenant context, signs and delivers webhooks, then marks it
+  // published. Its DLQ records a permanent failure for the fallback tool.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-15-order-imports" },
+      { "binding": "EVENTS_QUEUE", "queue": "learn-mcp-step-15-events" }
+    ],
+    "consumers": [
+      {
+        // Main queue: up to 10 messages (500 rows) per batch, or whatever has
+        // arrived after 5 seconds. A message that fails is retried after 30 s,
+        // at most 3 more times (4 deliveries in all), then moved to the DLQ.
+        // max_concurrency 5 caps parallel consumers so Neon is not flooded.
+        "queue": "learn-mcp-step-15-order-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 30,
+        "max_concurrency": 5,
+        "dead_letter_queue": "learn-mcp-step-15-order-imports-dlq"
+      },
+      {
+        // Dead-letter queue: the same Worker records every row of a message
+        // that landed here as failed, so the import still finishes. It has
+        // no DLQ of its own; a message that fails here 3 times is logged.
+        "queue": "learn-mcp-step-15-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 60
+      },
+      {
+        // Events: small batches, one event each. A webhook that fails is
+        // retried after 30 s, at most 3 more times, then lands in the DLQ.
+        "queue": "learn-mcp-step-15-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 30,
+        "dead_letter_queue": "learn-mcp-step-15-events-dlq"
+      },
+      {
+        // Events DLQ: record the permanent failure so list_recent_events can
+        // report it. No DLQ of its own; a message that fails here is logged.
+        "queue": "learn-mcp-step-15-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 60
+      }
+    ]
+  },
+  // Step 13: Cloudflare Workflows. SalesReportWorkflow (src/reports/workflow.ts)
+  // is a class in THIS Worker, bound as SALES_REPORT_WORKFLOW. The report tools
+  // start it, check it and send it the manager's approval event. Its params
+  // carry only ids (the tenant envelope, report id, year); every run re-checks
+  // authority in D1 before it publishes. The name is step-specific, so Step 13's
+  // runs can never be mixed up with a later step's.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-15-sales-report",
+      "binding": "SALES_REPORT_WORKFLOW",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  // Step 08: Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
+  // The Worker embeds questions and new policy documents through this binding;
+  // it needs no API token. Only the local `npm run embed` script uses a token.
+  "ai": { "binding": "AI" },
+  // Public settings (not secrets). BETTER_AUTH_SECRET is a SECRET: set it with
+  // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-15.rainbowdreamstoon.workers.dev",
+    // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
+    // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
+    "CIMD_ENABLED": "false",
+    // Which embedder the Worker uses: "workers-ai" (bge-m3, production) or
+    // "test" (the deterministic test embedder; unit tests set this).
+    "EMBEDDER": "workers-ai",
+    // Step 12 live retry/DLQ test ONLY (kept, "off"). "off" in every normal deploy. With
+    // "transient-db" the import consumer throws a simulated, retryable
+    // database error before touching Neon on every delivery (retry -> DLQ);
+    // "transient-db-first" only on the first delivery of batches after the
+    // first (retry succeeds). Set only for one temporary deploy with
+    // `wrangler deploy --var IMPORT_FAULT_INJECTION:<mode>`, then redeploy.
+    "IMPORT_FAULT_INJECTION": "off"
+  }
+}
