@@ -1,0 +1,452 @@
+
+ RUN  v5.1.2 D:/learn-mcp/step-16-security-hardening
+
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+uncaught exception; source = Uncaught (in promise); stack = WorkflowTimeoutError: Execution timed out after 86400000ms
+    at Context.waitForEvent (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:2836:315)
+uncaught exception; source = Uncaught (in promise); stack = Error: database down
+    at doWrapper (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:2428:30)
+    at async Context.do (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:2752:17)
+uncaught exception; source = Uncaught (in promise); stack = Error: database down
+    at async runSalesReport (D:/learn-mcp/step-16-security-hardening/src/reports/workflow.ts:292:20)
+uncaught exception; source = Uncaught (in promise); stack = NonRetryableError: The report run was started with invalid parameters.
+    at runSalesReport (D:/learn-mcp/step-16-security-hardening/src/reports/workflow.ts:161:9)
+    at SalesReportWorkflow.run (D:/learn-mcp/step-16-security-hardening/src/reports/workflow.ts:411:10)
+    at file:///D:/learn-mcp/step-16-security-hardening/node_modules/@cloudflare/vitest-plugin/dist/worker/lib/cloudflare/test-internal.mjs:601:100
+    at patchAndRunWithHandlerContext (file:///D:/learn-mcp/step-16-security-hardening/node_modules/@cloudflare/vitest-plugin/dist/worker/lib/cloudflare/test-internal.mjs:268:29)
+    at Wrapper.run (file:///D:/learn-mcp/step-16-security-hardening/node_modules/@cloudflare/vitest-plugin/dist/worker/lib/cloudflare/test-internal.mjs:601:46)
+uncaught exception; exception = workerd/api/actor-state.c++:1268: failed: broken.outputGateBroken; jsg.Error: Aborting engine: A step threw a NonRetryableError
+stack: 7ff70dc57536
+uncaught exception; exception = workerd/api/actor-state.c++:1268: failed: broken.outputGateBroken; jsg.Error: Aborting engine: A step threw a NonRetryableError
+stack: 7ff70dc57536
+uncaught exception; exception = workerd/api/actor-state.c++:1268: failed: broken.outputGateBroken; jsg.Error: Aborting engine: User called terminate
+stack: 7ff70dc57536
+uncaught exception; exception = workerd/api/actor-state.c++:1268: failed: broken.outputGateBroken; jsg.Error: Aborting engine: User called terminate
+stack: 7ff70dc57536
+uncaught exception; exception = workerd/api/actor-state.c++:1268: failed: broken.outputGateBroken; jsg.Error: Aborting engine: User called terminate
+stack: 7ff70dc57536
+uncaught exception; source = Uncaught (in promise); stack = WorkflowError: (instance.already_exists) Workflow instance with id "rpt-ebac83a6-8e4d-4c81-9215-fc7f71bdf11f" already exists
+    at createWorkflowError (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:1383:10)
+    at duplicateInstanceError (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:1435:10)
+    at WorkflowBinding.create (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:4724:13)
+uncaught exception; source = Uncaught (in promise); stack = WorkflowTimeoutError: Execution timed out after 86400000ms
+    at Context.waitForEvent (file:///D:/learn-mcp/step-16-security-hardening/node_modules/miniflare/dist/src/workers/workflows/binding.worker.js:2836:315)
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/durable-objects/draft-tools.test.ts (18 tests | 17 failed) 7182ms
+   ❯ tools/list (1)
+     × lists the four draft tools with the right annotations and no company/user input 666ms
+   ❯ a draft order built over several calls (4)
+     × customer, then products in three calls, view, submit: ONE order, draft cleared 410ms
+     × unknown ids are refused and the draft stays as it was 362ms
+     × submit refuses an empty draft and a draft with no customer, and creates nothing 384ms
+     × clear_draft deletes it; clearing again says there was nothing 339ms
+   ❯ submit_draft never creates two orders (3)
+     × THREE simultaneous submit_draft calls create exactly one order 370ms
+     × the order is saved but the reply is lost: the draft stays locked, and the retry finds the saved order 392ms
+     × a product removed from the catalog before submit: nothing saved, draft kept and editable 362ms
+   ❯ submit_draft and clear_draft at the same moment (1)
+     × never more than one order, never an inconsistent draft (repeated, simultaneous) 356ms
+   ❯ rate limit: at most 20 write calls per user per minute (5)
+     × 25 SIMULTANEOUS add_to_draft calls: exactly 20 succeed, 5 get a recoverable error, no unit lost 413ms
+     × EVERY write tool is refused once the limit is used up (and changes nothing); read tools still work 349ms
+     × read-only tools do not use the quota: 30 simultaneous reads, then 20 writes still pass 431ms
+     × two users in the SAME company have separate counters and separate drafts 874ms
+     × after the minute passes, writes are allowed again 387ms
+   ❯ tenant isolation: the same user in two companies has two drafts and two limits (4)
+     × a draft built in one company is not visible, submittable or clearable from the other 7ms
+     × using up the limit in one company does not limit the other 7ms
+     × a tool argument naming a user or company is refused before any object is touched 38ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/skills/skills.test.ts (36 tests | 26 failed | 7 skipped) 2140ms
+   ❯ extension declaration (2)
+     × server/discover declares io.modelcontextprotocol/skills (no directoryRead) beside MCP Apps, tools and resources 27ms
+     × the optional resources/directory/read is not served 6ms
+   ❯ skills/list, skills/get and resources/read (protocol) (9)
+     × lists the shared monthly-sales-review skill and the caller's own company-playbook skill, with the right URIs and names 6ms
+     × every manifest is an explicit list (not 'dynamic') with sha256:<64 hex> digests, sizes and a SKILL.md entry 5ms
+     × every digest and size match the exact bytes resources/read returns, for every file of both skills 6ms
+     × the shared skill has SKILL.md and its report template; both are served 5ms
+     × skills/get returns the same entry that skills/list does, for both skills 6ms
+     × the frontmatter is valid YAML with a name equal to the folder and a plain description 5ms
+     × an unknown skill or file is -32602 on skills/get and on resources/read 6ms
+     × skills never appear in resources/list, which still shows exactly the four ui:// widgets (Step 14 adds task-status) 4ms
+   ❯ caching: every skill result is private (1)
+     × skills/list, skills/get and resources/read (shared and company skill) all carry cacheScope private, ttlMs 0 5ms
+   ❯ the shared skill is the same for every company and holds no company data (2)
+     × A and B get byte-identical shared skill files and the same digests; they match the skills/ folder 4ms
+     × no company id, name, marker or figure is in any shared skill file 7ms
+   ❯ digests and approval: content change <=> digest change (4)
+     × changing A's playbook changes A's digest and content, and leaves B's digest and content untouched 20ms
+     × saving the same values again keeps the digest (no needless re-approval) 4ms
+     × each of the three settings changes the digest on its own, and clearing one is a change too 4ms
+     × a company that saved nothing still has a valid playbook skill whose settings read 'not set' 299ms
+   ❯ update_company_playbook: admin only, strict input, no ids (7)
+     × a company member cannot update the playbook: 403-style error, and no write reaches the database 6ms
+     × a member can still LIST and READ their own company's skills (read-only) 5ms
+     × an admin of B cannot change A: the company is the token's, and no id argument is accepted 4ms
+     × the input is strict: unknown fields, empty calls, oversize and control characters are rejected and nothing is written 5ms
+     × exactly 1,000 characters is accepted 4ms
+     × has correct annotations and the text answer does not echo the stored text 4ms
+   ❯ company text is data: prompt-injection strings cannot change the skill's trusted part (3)
+     × each injection is stored and shown as one quoted line of data; the trusted instructions and headings are byte-identical to an empty playbook's 4ms
+     × the injected text changes nothing on the server: B is untouched, the tool list is the same, an admin tool still refuses a member 5ms
+   ❯ the skills do not replace the tools (1)
+     × every Step 09 tool is still listed, plus update_company_playbook, and tool descriptions stand on their own 5ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/tenancy/cross-tenant.test.ts (36 tests | 29 failed) 2879ms
+   ❯ setup (1)
+     × A and B are different companies on different tiers; Amir works in A 34ms
+   ❯ every tool runs as the caller's company, on the caller's database (12)
+     × list_orders: company A only touches A, on the shared database 7ms
+     × list_orders: company B only touches B, on its dedicated database 6ms
+     × get_sales_summary: company A only touches A, on the shared database 7ms
+     × get_sales_summary: company B only touches B, on its dedicated database 7ms
+     × answer_business_question: company A only touches A, on the shared database 4ms
+     × answer_business_question: company B only touches B, on its dedicated database 28ms
+     × compare_designs: company A only touches A, on the shared database 7ms
+     × compare_designs: company B only touches B, on its dedicated database 7ms
+     × describe_schema: company A only touches A, on the shared database 6ms
+     × describe_schema: company B only touches B, on its dedicated database 6ms
+     × get_company_settings: company A only touches A, on the shared database 4ms
+     × get_company_settings: company B only touches B, on its dedicated database 5ms
+   ❯ guessed ids and arguments (4)
+     × a guessed customer/product id is looked up only inside the caller's company (not found) 7ms
+     × no tool's input schema has a company or user id field 6ms
+   ❯ resource and prompt URIs (2)
+     × the only resources are the four ui:// widget pages: identical for A and B, with no company data and no database call 13ms
+   ❯ KV keys (company settings cache) (3)
+     × each company's settings live under its own key; A's update never touches B 6ms
+     × a cache entry planted under A's key with B's data is ignored (stored company must match) 61ms
+     × an update clears the company's cache entry 5ms
+   ❯ switching to a company you don't belong to (3)
+     × list_my_companies shows only Alice's own companies and says to reconnect to switch 6ms
+   ❯ roles: members are refused admin tools (403-style) (6)
+     × update_company_settings as a member 5ms
+     × invite_member as a member 5ms
+     × remove_member as a member 5ms
+     × list_company_members as a member 6ms
+     × an admin cannot invite or remove people in ANOTHER company: B's admin removing an A member finds no one 5ms
+     × a demoted admin loses admin tools on the next call, with the same token 20ms
+   ❯ a company's life: invite and remove (4)
+     × an admin invites an existing account, then removes them; the removed person's next call is refused 196ms
+     × inviting an email with no account is refused with what to do next 7ms
+     × an admin cannot remove themselves 6ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/reports/tasks.test.ts (25 tests | 25 failed) 2175ms
+   ❯ capability negotiation (4)
+     × server/discover declares the Tasks extension (beside MCP Apps) 172ms
+     × a client that declares Tasks gets a task handle AT ONCE; the taskId is the Workflow instance id 14ms
+     × a client WITHOUT Tasks gets the plain tool result with a run_id (the fallback) 12ms
+     × tasks/get, tasks/update and tasks/cancel without the declared capability: -32021 18ms
+   ❯ tasks/get: status mapped from the report row and the engine (4)
+     × working, with progress from real pages and orders (no percentages) 15ms
+     × completed once built (awaiting approval) and when published: the result is the report 14ms
+     × failed: the row's reason as a JSON-RPC error; an engine that errored first also counts 13ms
+     × cancelled: a cancelled row, a terminated engine, and a refusal before anything was built 13ms
+   ❯ tasks/cancel (2)
+     × cancels the caller's own working task: row cancelled FIRST, then the instance terminated 13ms
+     × a completed or failed task cannot be cancelled (-32602), and nothing is terminated 16ms
+   ❯ ownership: company and user checked on every tasks/* call (3)
+     × another company's task and a guessed id get the SAME 'Task not found'; the engine is never asked 17ms
+     × another USER of the same company (even an admin) cannot get, cancel or answer it through tasks/* 14ms
+     × refuses a malformed task id and any extra company argument 18ms
+   ❯ input_required: confirming a range longer than 12 months (7)
+     × tasks/get shows input_required with ONE elicitation form stating the range and the size 14ms
+     × confirm: the answer is recorded once and sent to the Workflow, built from the VERIFIED caller 12ms
+     × decline, cancel, and accept with confirm false all mean decline 12ms
+     × an unauthorized responder (another user, another company) cannot answer; nothing is sent 13ms
+     × keys that are not outstanding are ignored; a malformed answer is refused 14ms
+     × a failed delivery is an error and the question stays outstanding (it can be answered again) 12ms
+     × cancelling while waiting for the answer works like any other cancel 11ms
+   ❯ fallback tools for clients without Tasks (5)
+     × a long range first returns its size and starts nothing; confirm_large_range starts it pre-confirmed 11ms
+     × a Tasks client is never pre-confirmed by confirm_large_range (it gets the form instead) 11ms
+     × get_report_status follows the same run with the matching task status; cancel_sales_report stops it 12ms
+     × cancel_sales_report: another member is refused (403); another company gets 'not found' 11ms
+     × one open report per company and period, whichever tool started it 12ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ test/auth-security.test.ts (44 tests | 3 failed) 2787ms
+   ❯ token validation on /mcp (6)
+     × accepts the real access token 26ms
+   ❯ tool scopes (3)
+     × refuses a tool whose scope the token lacks, naming the scope (RFC 6750) 446ms
+     × a read-scoped token can read but not call an admin tool 366ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ test/mcp-apps.test.ts (15 tests | 14 failed) 712ms
+   ❯ MCP Apps extension (1)
+     × server/discover declares io.modelcontextprotocol/ui with the MCP Apps MIME type, beside tools and resources 24ms
+   ❯ UI resources (3)
+     × lists exactly the four ui:// widgets (Step 14 adds task-status) with the MCP Apps MIME type 5ms
+     × each resource resolves to a self-contained HTML page (no external scripts, styles or imports) 5ms
+     × an unknown ui:// URI is not served 6ms
+   ❯ tool to widget links (3)
+     × list_orders -> OrdersTable, get_sales_summary -> SalesChart, open_order_form -> OrderForm; create_order has no widget 7ms
+     × descriptions tell the model which tool fits which request 5ms
+     × open_order_form is read-only and takes no company or user id 5ms
+   ❯ text fallback for hosts without widgets (1)
+     × list_orders and get_sales_summary still answer in text beside the structured data 6ms
+   ❯ open_order_form (4)
+     × reads customers and products of the token's company only, and writes nothing 7ms
+     × an ambiguous or unknown name preselects nothing (the user chooses) 5ms
+     × caps the lists at FORM_OPTIONS_MAX and says so 5ms
+     × validates its input and hides database details on failure 6ms
+   ❯ widget callbacks are ordinary, authenticated tool calls (3)
+     × the OrderForm's create_order call (customer_id + one item) creates the order for the token's company 22ms
+     × a company or user id added by a (tampered) widget is refused, so it can never change the tenant 9ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/reports/report-tools.test.ts (14 tests | 12 failed) 1459ms
+   ❯ tools/list (1)
+     × lists the three report tools with tight schemas and the right annotations 25ms
+   ❯ start_sales_report (4)
+     × records the report, starts the Workflow with only ids (the token's envelope) and answers at once 7ms
+     × one open report per company and year: a second start returns the first run's id instead 5ms
+     × if the Workflow cannot be created, the report is closed as failed and the year is free again 4ms
+   ❯ get_report_status (4)
+     × shows the caller's company's run: status, stage, engine status, progress; summary once saved 5ms
+     × an errored engine run reports only the error NAME, and refused/expired runs give their reason 5ms
+     × another company's run is 'not found' and the engine is NEVER asked about it 5ms
+   ❯ approve_report (5)
+     × an admin of the run's company approves an awaiting report: the event carries the caller's id 6ms
+     × a member (not an admin) of the same company is refused (403) and nothing is sent 6ms
+     × an admin of ANOTHER company cannot approve (or even see) the run 18ms
+     × meaningful errors for runs that cannot be approved: still running, published, expired, refused, failed 5ms
+     × a failed event delivery is reported, not hidden 4ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ test/order-tools.test.ts (13 tests | 13 failed) 668ms
+   ❯ tools/list (1)
+     × lists the three order tools with correct annotations 24ms
+   ❯ list_orders (4)
+     × queries only the token's company, through forTenant and as $1 8ms
+     × returns a next_cursor that continues after the last row, and null on the last page 6ms
+     × rejects a forged cursor without querying 7ms
+     × validates inputs (limit, dates, ids) 7ms
+   ❯ get_sales_summary (2)
+     × runs the grouped query and the totals for the token's company only 6ms
+     × only accepts month, product or customer, and at most 366 days 6ms
+   ❯ untrusted data in results (1)
+     × treats customer names from records as data (an injected instruction cannot cause a write) 5ms
+   ❯ create_order (5)
+     × inserts the order and every line in ONE transaction, all as the token's company 7ms
+     × an unknown or other company's customer gives the same not-found, and nothing is inserted 5ms
+     × a missing product rolls the whole order back 4ms
+     × validates before touching the database 4ms
+     × a database failure becomes a fixed message without details 5ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/retrieval/retrieval-tools.test.ts (15 tests | 15 skipped) 1426ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/imports/import-tools.test.ts (13 tests | 13 failed) 1145ms
+   ❯ tools/list (1)
+     × lists both tools with their schemas and annotations 30ms
+   ❯ bulk_import_orders (producer) (8)
+     × records the import, queues batches of 50 with the token's envelope, and answers at once 8ms
+     × refuses a bad file (no header): no import, nothing queued 7ms
+     × refuses a bad file (wrong header): no import, nothing queued 6ms
+     × refuses a bad file (header only): no import, nothing queued 7ms
+     × refuses an oversized CSV at the schema 7ms
+     × records rows of batches that could not be queued as failed (partial enqueue failure) 9ms
+     × a total enqueue failure leaves a FINISHED, failed import (never stuck) 5ms
+     × refuses a member (403) and an org_id argument 32ms
+   ❯ get_import_status (4)
+     × follows an import end to end: progress, counts and failed rows with reasons 11ms
+     × lists at most 20 failures and says there are more 7ms
+     × another company cannot see the import; an unknown id gets the same answer 6ms
+     × refuses an id that is not a UUID at the schema 6ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ test/tenant-isolation.test.ts (9 tests | 5 failed) 1553ms
+   ❯ sales tools: every query uses the caller's own company (3)
+     × another company's user (Bilal) only ever queries his own company 28ms
+     × a member of Ayesha's company (Chanda) queries Ayesha's company: sales data is company-wide 6ms
+   ❯ roles (5)
+     × an admin sees exactly the members of her own company 6ms
+     × a member gets a 403-style error from the admin-only tool 6ms
+     × a demotion takes effect on the next call, with the same token 20ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/tenancy/second-account.test.ts (3 tests | 1 failed) 1431ms
+   ❯ a second account in a browser already signed in as the first (3)
+     × 'Use a different account' signs out and the same request continues as a NEW user and company 613ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ test/sales-tools.test.ts (34 tests | 7 failed) 844ms
+   ❯ tools over MCP (fake database) (8)
+     × lists the three sales tools as read-only 24ms
+     × answer_business_question sends the TOKEN's company as $1 and the dates as parameters 14ms
+     × refuses an invalid question before touching the database 5ms
+     × compare_designs runs the normalized and flat versions of the SAME question for the token's company 6ms
+     × compare_designs says when the company has no flat sheet 13ms
+     × describe_schema reads catalog metadata only (no company data) 10ms
+     × a database error becomes a safe message with no SQL or connection details 5ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+console warning; message = Called .text() on an HTTP body which does not appear to be text. The body's Content-Type is "application/x-www-form-urlencoded". The result will probably be corrupted. Consider checking the Content-Type header before interpreting entities as text.
+ ❯ tests/security/confirmations.test.ts (11 tests | 11 failed) 1332ms
+   ❯ form elicitation path (5)
+     × a confirmed clear_draft runs after the typed phrase 44ms
+     × declining changes nothing and says so 17ms
+     × cancel is treated like decline 9ms
+     × an answer that is missing from the retry is refused 24ms
+     × a wrong phrase is refused and names the phrase to type 18ms
+   ❯ the seal binds the state to the caller, tool, arguments and time (4)
+     × a tampered state is refused 14ms
+     × another user (in another company) cannot replay the state 8ms
+     × the state cannot be reused for different arguments 11ms
+     × the state expires after five minutes 17ms
+   ❯ two-call fallback for clients without elicitation (2)
+     × the first call asks in text and the sealed token completes the action 9ms
+     × a token for one tool or one user does not work for another 9ms
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+[vpw:warn] AI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.
+
+ Test Files  14 failed | 16 passed (30)
+      Tests  176 failed | 297 passed | 22 skipped (495)
+   Start at  01:10:49
+   Duration  133.17s (transform 48%, setup 37%, tests 14%, worker 1%)
+
+    Isolate  30 workers spawned · ~2.84s startup each (spawn + environment, per file)
+             at least ~25.54s faster with isolate: false — reuses workers across files instead of one per file
+

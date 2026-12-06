@@ -1,7 +1,19 @@
 import { describe, it, beforeAll, expect, vi } from "vitest";
 
 // Minimal fake TenantDb for import prompt-injection tests
-const fake = {
+const fake: {
+  tenants: string[];
+  reads: string[];
+  writes: string[];
+  committed: number;
+  rolledBack: number;
+  readRows: string[];
+  answer: () => string[];
+  forTenant: (orgId: string) => {
+    read: () => string[];
+    query: () => string[];
+  };
+} = {
   tenants: [],
   reads: [],
   writes: [],
@@ -9,9 +21,8 @@ const fake = {
   rolledBack: 0,
   readRows: [],
   answer: () => [],
-  // Mock the TenantDb used by the import infrastructure
-  forTenant: (orgId: string) => {
-    fake.tenants.push(orgId);
+  forTenant: function(orgId: string) {
+    this.tenants.push(orgId);
     return {
       read: () => [],
       query: () => [],
