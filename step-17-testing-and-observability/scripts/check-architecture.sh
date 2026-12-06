@@ -35,6 +35,30 @@ HEADER
 
 violations=0
 
+# -------- helper: filter out false positives --------
+# Removes generated artifacts and comment lines; matches are `file:line:content`.
+GENERATED_PREFIXES=("$SRC_DIR/ui/generated/" "$SRC_DIR/skills/generated/")
+filter_matches() {
+  local match file content
+  while IFS= read -r match; do
+    [ -z "$match" ] && continue
+    file="${match%%:*}"
+    # strip `file:line:` prefix to get content
+    content="${match#*:*:}"
+    # skip generated artifacts (browser-side output; not server construction)
+    local p skip=false
+    for p in "${GENERATED_PREFIXES[@]}"; do
+      if [[ "$file" == "$p"* ]]; then skip=true; break; fi
+    done
+    $skip && continue
+    # skip comment lines (do not construct keys/names or import pg)
+    if [[ "$content" =~ ^[[:space:]]*(//|#|\*|/\*) ]]; then continue; fi
+    # skip inline block-comment-only occurrences starting with /*
+    if [[ "$content" =~ ^[[:space:]]*/\* ]]; then continue; fi
+    printf '%s\n' "$match"
+  done
+}
+
 # -------- helper: report a violation --------
 report_violation() {
   local rule="$1"
@@ -50,8 +74,10 @@ report_violation() {
 # Only db.ts, tenant-router.ts, and test helpers may import pg.
 # All other src/ files must not import pg directly.
 if [ -d "$SRC_DIR" ]; then
-  # Check for import statements referencing pg that are NOT db.ts or tenant-router.ts
-  pg_matches=$(grep -rn "import.*pg\|require('pg')\|require(\"pg\")" "$SRC_DIR" 2>/dev/null || true)
+  # Check for real pg imports NOT in db.ts or tenant-router.ts.
+  # Match `from "pg"`, `from 'pg'`, `import "pg"`, `import 'pg'`, `require("pg")`, `require('pg')`.
+  pg_matches=$(grep -rnE "(from|import)[[:space:]]+['\"]pg['\"]|require\(['\"]pg['\"]\)" "$SRC_DIR" 2>/dev/null || true)
+  pg_matches=$(printf '%s\n' "$pg_matches" | filter_matches)
   if [ -n "$pg_matches" ]; then
     while IFS= read -r match; do
       # Parse grep output: filename:line:match
@@ -95,7 +121,11 @@ fi
 # -------- rule 3: KV key construction only in src/tenant.ts --------
 # Patterns like `org:${orgId}` or `tenantKey(` should only appear in src/tenant.ts
 if [ -d "$SRC_DIR" ]; then
-  kv_key_matches=$(grep -rn "tenantKey\|org:.*orgId\|org_id.*kv\|KV.*org_id" "$SRC_DIR" 2>/dev/null || true)
+  # KV key construction `org:...` literal / org_id+kv usage outside src/tenant.ts.
+  # Calls to the `tenantKey` helper (and imports) are CORRECT and not flagged;
+  # construction happens only inside src/tenant.ts.
+  kv_key_matches=$(grep -rnE "org:.*orgId|org_id.*kv|KV.*org_id" "$SRC_DIR" 2>/dev/null || true)
+  kv_key_matches=$(printf '%s\n' "$kv_key_matches" | filter_matches)
   if [ -n "$kv_key_matches" ]; then
     while IFS= read -r match; do
       file=$(echo "$match" | cut -d: -f1)
@@ -113,6 +143,7 @@ fi
 # -------- rule 4: Durable Object name only in src/tenant.ts --------
 if [ -d "$SRC_DIR" ]; then
   do_name_matches=$(grep -rn "org:.*:user:" "$SRC_DIR" 2>/dev/null || true)
+  do_name_matches=$(printf '%s\n' "$do_name_matches" | filter_matches)
   if [ -n "$do_name_matches" ]; then
     while IFS= read -r match; do
       file=$(echo "$match" | cut -d: -f1)
