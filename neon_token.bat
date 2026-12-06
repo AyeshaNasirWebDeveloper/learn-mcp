@@ -1,0 +1,1 @@
+echo %NEON_API_TOKEN%

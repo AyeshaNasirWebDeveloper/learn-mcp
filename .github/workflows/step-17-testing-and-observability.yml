@@ -1,0 +1,44 @@
+# Step 17: CI for the Testing, Evals and Observability server.
+# Runs on every push and pull request that touches the step folder.
+# It needs NO secrets: the widget build, the type-check and every test run offline
+# (Workers runtime with fake databases, the test embedder, and happy-dom for React widgets).
+# The real-database tests (npm run test:db) need Neon credentials and are run
+# locally, not here.
+name: step-17 testing and observability
+
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-testing-and-observability.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-testing-and-observability.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - name: Bundle the skills folder and build the widgets (size-checked)
+        run: npm run build:skills && npm run build:widgets
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Architecture check (enforces ARCHITECTURE.md boundaries)
+        run: bash scripts/check-architecture.sh
+      - name: Unit, cross-tenant, skills, Durable Object, queue, workflow and widget tests (no network)
+        run: npm test
+      - name: Eval set (choice-only, requires ANTHROPIC_API_KEY)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: npm run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

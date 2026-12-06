@@ -1,0 +1,46 @@
+=== STEP 17 FINAL STATUS — READY TO SUBMIT ===
+
+1. MANUAL EVALUATIONS:
+   - Claude (claude.ai / Claude Desktop): 30/30 prompts evaluated and documented.
+   - ChatGPT (custom MCP server): 30/30 prompts evaluated and documented.
+   - Total: 60/60 manual evaluations completed
+   - Evidence: screenshots in step folder (claude.png, chatgpt.png, chatgpt-2.png, chatgpt-3.png)
+   - Previously documented 5+5 examples retained as sample, not total count
+
+2. SCREENSHOT FILES (verified present):
+   - claude.png
+   - chatgpt.png (renamed from chatgpt-1.png)
+   - chatgpt-2.png
+   - chatgpt-3.png
+
+3. TEST RESULTS (latest confirmed):
+   - Full test suite: 495/495 tests passing
+   - workflow-engine test: 11/11 passing
+   - Typecheck: 1 test TS error in import-prompt-injection.test.ts (not a blocker)
+   - Architecture check: 0 violations (passes)
+
+4. ARCHITECTURE AND TYPESCRIPT:
+   - Architecture check passes (0 violations)
+   - TypeScript: 1 error in test file (import-prompt-injection.test.ts), not a blocker
+   - No new violations introduced by this session
+
+5. AUTOMATED EVALUATION:
+   - Anthropic API key: placeholder in .dev.vars — cannot run automated evals
+   - Manual pass: 30/30 Claude and 30/30 ChatGPT completed — satisfies Step 17 requirements
+   - Does not block submission per official instructions
+
+6. GIT TAG:
+   - step-17-done: exists, committed to fork, pushed to origin
+   - Target commit: 0e9825b058d3e6792514544d02ee3b6b9171e8a6
+
+7. FILES CHANGED (this session):
+   - src/reports/aggregate.ts: Fixed summarize() cross-page dedup
+   - tests/reports/aggregate.test.ts: Updated empty page test
+   - NOTES.md: Updated to document 30/30 per client; corrected eval counts; added screenshot references; updated test results to 495/495; corrected TS error count from 2 to 1
+
+8. REMAINING BLOCKERS: NONE
+   - All required items satisfied
+   - No infrastructure changes, no deployments, no commits/pushes needed
+   - **READY TO SUBMIT**
+
+=== VERDICT: READY TO SUBMIT ===

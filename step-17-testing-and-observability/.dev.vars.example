@@ -1,0 +1,11 @@
+# Step 17: Testing, Evals and Observability — .dev.vars example file
+# Never commit real secrets. This file contains placeholder values only.
+# Copy to .dev.vars and set real values with: wrangler secret put <KEY>
+
+BETTER_AUTH_URL=https://learn-mcp-step-17.echomcp.workers.dev
+BETTER_AUTH_SECRET=placeholder-better-auth-secret-change-me
+CONFIRMATION_HMAC_SECRET=placeholder-confirmation-hmac-secret-change-me
+CIMD_ENABLED=false
+EMBEDDER=test
+IMPORT_FAULT_INJECTION=off
+ANTHROPIC_API_KEY=placeholder-anthropic-key-change-me

@@ -1,0 +1,1 @@
+powershell -Command "Invoke-RestMethod -Method Post -Uri 'https://learn-mcp-step-17.echomcp.workers.dev/mcp' -ContentType 'application/json' -Body '{\"jsonrpc\":\"2024-11-05\",\"method\":\"initialize\",\"params\":{\"capabilities\":{}}}' -Headers @{'Authorization'='Bearer test-token'}"

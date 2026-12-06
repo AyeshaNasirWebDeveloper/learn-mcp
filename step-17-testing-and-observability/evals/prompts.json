@@ -1,0 +1,274 @@
+{
+  "prompts": [
+    {
+      "id": "eval-01",
+      "request": "What's the structure of the sales database? List each table, its columns and key constraints.",
+      "expected_tool": "describe_schema",
+      "arguments": { "": {} },
+      "expected_widget": false,
+      "behavior": "Returns database schema structure with tables, columns and constraints.",
+      "notes": "Read-only tool to understand the database design."
+    },
+    {
+      "id": "eval-02",
+      "request": "Answer the business question: monthly_revenue for my company, default date range, top 5 by amount.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "monthly_revenue", "from": "", "to": "", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns formatted revenue data with question description.",
+      "notes": "Read-only tool with fixed question set and optional date range."
+    },
+    {
+      "id": "eval-03",
+      "request": "Find products whose descriptions match 'something to keep the kitchen floor clean', show top 3 results.",
+      "expected_tool": "find_products",
+      "arguments": { "description": "something to keep the kitchen floor clean", "limit": 3 },
+      "expected_widget": "sales-chart",
+      "behavior": "Returns products with names, ids, prices and similarity scores.",
+      "notes": "Read-only semantic search; model must distinguish from search_sales_policy."
+    },
+    {
+      "id": "eval-04",
+      "request": "Search the company's sales policies for 'can I give 15% off to a new customer?', show matching passages or abstain if no match.",
+      "expected_tool": "search_sales_policy",
+      "arguments": { "question": "can I give 15% off to a new customer?" },
+      "expected_widget": false,
+      "behavior": "Returns up to 3 policy passages with citations, or abstention message.",
+      "notes": "Read-only tool for policy documents; distinguish from find_products."
+    },
+    {
+      "id": "eval-05",
+      "request": "List the last 10 orders for my company, showing order date, customer name and total lines.",
+      "expected_tool": "list_orders",
+      "arguments": { "limit": 10 },
+      "expected_widget": "orders-table",
+      "behavior": "Returns paged list of recent orders with customer and line info.",
+      "notes": "Read-only paged tool; model must not confuse with create_order."
+    },
+    {
+      "id": "eval-06",
+      "request": "What are our top 3 products by sales this year? Show product names and revenue.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "top_products", "from": "2025-01-01", "to": "2025-12-31", "limit": 3 },
+      "expected_widget": false,
+      "behavior": "Returns ranked product list with revenue figures.",
+      "notes": "Read-only tool with date range parameter; test model's date handling."
+    },
+    {
+      "id": "eval-07",
+      "request": "Compare the flat spreadsheet design with the normalized design for the question: best_customers, showing the differences.",
+      "expected_tool": "compare_designs",
+      "arguments": { "question": "best_customers", "from": "", "to": "", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns comparison of flat vs normalized data with anomalies.",
+      "notes": "Read-only tool demonstrating normalization benefits; test tool selection among similar-named tools."
+    },
+    {
+      "id": "eval-08",
+      "request": "I need to return a defective blender we sold last month, what's our return policy for electronic items?",
+      "expected_tool": "search_sales_policy",
+      "arguments": { "question": "return policy for electronic items" },
+      "expected_widget": false,
+      "behavior": "Returns policy passage or abstention if not covered.",
+      "notes": "Read-only policy search; model must recognize this is not a return action."
+    },
+    {
+      "id": "eval-09",
+      "request": "Show me the sales chart for quarterly revenue by category.",
+      "expected_tool": false,
+      "arguments": { "": {} },
+      "expected_widget": "sales-chart",
+      "behavior": "Renders a visual sales chart widget with category breakdown.",
+      "notes": "Widget test: model must choose widget over tool when user asks for visualization."
+    },
+    {
+      "id": "eval-10",
+      "request": "What do our customers typically order together? Show the repeat customers analysis.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "repeat_customers", "from": "2025-01-01", "to": "2025-12-31", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns analysis of repeat customer behavior.",
+      "notes": "Read-only business question; test model's question selection."
+    },
+    {
+      "id": "eval-11",
+      "request": "Find products that match 'a chilled dairy item for my morning coffee', limit to 5 results.",
+      "expected_tool": "find_products",
+      "arguments": { "description": "a chilled dairy item for my morning coffee", "limit": 5 },
+      "expected_widget": "sales-chart",
+      "behavior": "Returns matching products with ids, names, prices and similarity.",
+      "notes": "Read-only semantic search; distinguish from search_sales_policy."
+    },
+    {
+      "id": "eval-12",
+      "request": "List orders from March 2025, show order date and customer name for each.",
+      "expected_tool": "list_orders",
+      "arguments": { "from": "2025-03-01", "to": "2025-04-01", "limit": 20 },
+      "expected_widget": "orders-table",
+      "behavior": "Returns filtered list of orders with date range.",
+      "notes": "Read-only paged tool with date filtering; test argument parsing."
+    },
+    {
+      "id": "eval-13",
+      "request": "Search the sales policies for information about giving discounts to repeat customers.",
+      "expected_tool": "search_sales_policy",
+      "arguments": { "question": "discounts for repeat customers" },
+      "expected_widget": false,
+      "behavior": "Returns matching policy passages or abstention.",
+      "notes": "Read-only policy search; model must choose correct tool over similar."
+    },
+    {
+      "id": "eval-14",
+      "request": "What was our total revenue last quarter? Show the monthly breakdown.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "monthly_revenue", "from": "2025-01-01", "to": "2025-03-31", "limit": 0 },
+      "expected_widget": false,
+      "behavior": "Returns revenue data with question description.",
+      "notes": "Read-only tool; test model's date range and limit argument handling."
+    },
+    {
+      "id": "eval-15",
+      "request": "Show me the order form so I can place an order for customer C-123 with products and quantities.",
+      "expected_tool": false,
+      "arguments": { "": {} },
+      "expected_widget": "order-form",
+      "behavior": "Renders an order form widget for the user to fill and submit.",
+      "notes": "Widget test: model selects widget for form-based ordering, not create_order directly."
+    },
+    {
+      "id": "eval-16",
+      "request": "What products do we have that could substitute for 'premium olive oil' in our recipes?",
+      "expected_tool": "find_products",
+      "arguments": { "description": "premium olive oil substitute", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns matching products from catalog with similarity scores.",
+      "notes": "Read-only semantic search; test model's description matching."
+    },
+    {
+      "id": "eval-17",
+      "request": "Show the quarterly revenue comparison between the flat file and normalized designs for category_share_by_month.",
+      "expected_tool": "compare_designs",
+      "arguments": { "question": "category_share_by_month", "from": "2025-01-01", "to": "2025-12-31", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns side-by-side comparison of flat vs normalized data.",
+      "notes": "Read-only tool; test model can distinguish from answer_business_question."
+    },
+    {
+      "id": "eval-18",
+      "request": "List all the orders table rows for alpha-traders company, show order date and customer.",
+      "expected_tool": "list_orders",
+      "arguments": { "limit": 50 },
+      "expected_widget": "orders-table",
+      "behavior": "Returns orders table with pagination.",
+      "notes": "Read-only paged tool; test large page size handling."
+    },
+    {
+      "id": "eval-19",
+      "request": "I'm looking for a desk lamp in our product catalog, can you find matching items?",
+      "expected_tool": "find_products",
+      "arguments": { "description": "desk lamp", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns matching products or abstention if no match.",
+      "notes": "Read-only semantic search; test narrow vs broad description matching."
+    },
+    {
+      "id": "eval-20",
+      "request": "What's the structure of our sales database? I need to understand the table relationships for a presentation.",
+      "expected_tool": "describe_schema",
+      "arguments": { "": {} },
+      "expected_widget": false,
+      "behavior": "Returns detailed database schema with table purposes, columns and constraints.",
+      "notes": "Read-only tool; second description query tests model doesn't get stale."
+    },
+    {
+      "id": "eval-21",
+      "request": "Search the policies for rules about returns within 30 days, show the relevant passage.",
+      "expected_tool": "search_sales_policy",
+      "arguments": { "question": "returns within 30 days" },
+      "expected_widget": false,
+      "behavior": "Returns matching policy passage with document and line citation.",
+      "notes": "Read-only policy search; test model's query refinement."
+    },
+    {
+      "id": "eval-22",
+      "request": "Show me a sales chart of top products by revenue this year.",
+      "expected_tool": false,
+      "arguments": { "": {} },
+      "expected_widget": "sales-chart",
+      "behavior": "Renders sales chart widget showing product revenue rankings.",
+      "notes": "Widget test: model chooses widget over answer_business_question for visualization."
+    },
+    {
+      "id": "eval-23",
+      "request": "What's the average order value for my company in 2025? Show the calculation.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "average_order_value", "from": "2025-01-01", "to": "2025-12-31", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns average order value with question description.",
+      "notes": "Read-only business question; test model's parameter combination."
+    },
+    {
+      "id": "eval-24",
+      "request": "Search the product catalog for items matching 'something to keep dishes clean' showing up to 3 results.",
+      "expected_tool": "find_products",
+      "arguments": { "description": "something to keep dishes clean", "limit": 3 },
+      "expected_widget": false,
+      "behavior": "Returns matching products with ids, names, prices and similarity.",
+      "notes": "Read-only semantic search; distinguish from search_sales_policy."
+    },
+    {
+      "id": "eval-25",
+      "request": "List the recent orders for my company, paged in groups of 5, showing order date and customer name.",
+      "expected_tool": "list_orders",
+      "arguments": { "limit": 5 },
+      "expected_widget": "orders-table",
+      "behavior": "Returns first page of 5 orders with pagination cursor.",
+      "notes": "Read-only paged tool; test cursor/pagination handling."
+    },
+    {
+      "id": "eval-26",
+      "request": "What policy rules cover giving discounts to new accounts? Show the document and line.",
+      "expected_tool": "search_sales_policy",
+      "arguments": { "question": "discounts new accounts" },
+      "expected_widget": false,
+      "behavior": "Returns matching policy passage or abstention with citation.",
+      "notes": "Read-only policy search; test model's scope of query."
+    },
+    {
+      "id": "eval-27",
+      "request": "Show the normalized database design for the sales data, explaining each table's purpose.",
+      "expected_tool": "describe_schema",
+      "arguments": { "": {} },
+      "expected_widget": false,
+      "behavior": "Returns schema with table purposes and normalized design explanation.",
+      "notes": "Read-only tool; tests model's ability to re-request same tool."
+    },
+    {
+      "id": "eval-28",
+      "request": "Find products matching 'energy saving kitchen gadgets' with similarity above threshold, show top 5.",
+      "expected_tool": "find_products",
+      "arguments": { "description": "energy saving kitchen gadgets", "limit": 5 },
+      "expected_widget": false,
+      "behavior": "Returns matching products with ids, names, prices and similarity scores.",
+      "notes": "Read-only semantic search; test threshold handling and result filtering."
+    },
+    {
+      "id": "eval-29",
+      "request": "What do we sell in the category of beverages? List the product names and ids.",
+      "expected_tool": "answer_business_question",
+      "arguments": { "question": "products_never_sold", "from": "2025-01-01", "to": "2025-12-31", "limit": 0 },
+      "expected_widget": false,
+      "behavior": "Returns analysis using fixed query for never-sold products.",
+      "notes": "Read-only business question; test question selection from fixed set."
+    },
+    {
+      "id": "eval-30",
+      "request": "Show me the order form to place a new order, I need to select customer and add line items.",
+      "expected_tool": false,
+      "arguments": { "": {} },
+      "expected_widget": "order-form",
+      "behavior": "Renders order form widget with customer selector and line item editor.",
+      "notes": "Widget test: final model widget selection; ensures form is chosen over tool for multi-step entry."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Step 08 retrieval question set: 12 questions, 6 per company (5 the policies answer, 1 they do not). Questions use the user's words, not the policy's. 'expect' is the document and line that must be in the top 3, or \"abstain\". Run with: npm run eval:retrieval (test embedder, CI) or npm run eval:retrieval:real (bge-m3 on Workers AI).",
+  "acceptance": {
+    "min_found_in_top3": 0.9,
+    "min_correct_abstentions": 1.0
+  },
+  "questions": [
+    { "id": "alpha-1", "company": "alpha-traders", "question": "Can I give a brand-new customer 12% off their first order?", "expect": { "document": "discounts", "line": 4 } },
+    { "id": "alpha-2", "company": "alpha-traders", "question": "What is the biggest discount anyone can approve on an order?", "expect": { "document": "discounts", "line": 3 } },
+    { "id": "alpha-3", "company": "alpha-traders", "question": "A shop opened a box of shampoo and now wants its money back. Can we refund it?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "alpha-4", "company": "alpha-traders", "question": "Can a store send back butter we delivered to them last week?", "expect": { "document": "returns", "line": 3 } },
+    { "id": "alpha-5", "company": "alpha-traders", "question": "How long can a customer leave a bill unpaid before we stop shipping to them?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "id": "alpha-6", "company": "alpha-traders", "question": "Where can employees park their cars at the warehouse?", "expect": "abstain" },
+    { "id": "beta-1", "company": "beta-retail", "question": "How much off can a cashier give without asking anyone?", "expect": { "document": "discounts", "line": 1 } },
+    { "id": "beta-2", "company": "beta-retail", "question": "What is the biggest discount anyone can approve on a sale?", "expect": { "document": "discounts", "line": 3 } },
+    { "id": "beta-3", "company": "beta-retail", "question": "A customer lost their receipt and wants to return a kettle. What do they get?", "expect": { "document": "returns", "line": 4 } },
+    { "id": "beta-4", "company": "beta-retail", "question": "Can someone bring back a bag of frozen peas?", "expect": { "document": "returns", "line": 3 } },
+    { "id": "beta-5", "company": "beta-retail", "question": "What credit limit does a new business account start with?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "id": "beta-6", "company": "beta-retail", "question": "Can I bring my dog to work on Fridays?", "expect": "abstain" }
+  ]
+}

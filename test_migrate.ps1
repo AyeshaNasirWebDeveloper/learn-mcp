@@ -1,0 +1,1 @@
+& {node --env-file='D:\learn-mcp\step-17-testing-and-observability\.dev.vars' 'D:\learn-mcp\step-17-testing-and-observability\scripts\migrate.mjs' status} 2>&1

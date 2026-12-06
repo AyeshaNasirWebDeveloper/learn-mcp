@@ -1,0 +1,1 @@
+Get-Command neon 2>&1; Get-ChildItem 'C:\Program Files\Neon*' 2>&1; Get-ChildItem 'C:\Users\HP\AppData\Local\Programs\Neon*' 2>&1
