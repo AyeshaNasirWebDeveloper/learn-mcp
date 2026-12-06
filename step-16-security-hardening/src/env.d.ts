@@ -8,11 +8,15 @@
 interface Env {
   /** HMAC-SHA256 key (at least 32 bytes) that seals confirmation state. */
   CONFIRMATION_HMAC_SECRET: string;
+  /** Signs cookies and the OAuth query. Wrangler secret; never in code or git. */
+  BETTER_AUTH_SECRET: string;
 }
 
 declare namespace Cloudflare {
   interface Env {
     /** HMAC-SHA256 key (at least 32 bytes) that seals confirmation state. */
     CONFIRMATION_HMAC_SECRET: string;
+    /** Signs cookies and the OAuth query. Wrangler secret; never in code or git. */
+    BETTER_AUTH_SECRET: string;
   }
 }
