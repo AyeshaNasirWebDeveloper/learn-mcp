@@ -28,7 +28,7 @@ export default defineConfig(async () => {
         miniflare: {
           bindings: {
             // Test-only values. Never a real secret.
-            BETTER_AUTH_SECRET: "test-only-secret-not-used-anywhere-else-0123456789",
+            BETTER_AUTH_SECRET: "test-only-better-auth-secret-not-used-anywhere-0123456789",
             BETTER_AUTH_URL: "https://example.com",
             // Step 16: seals the confirmation state for destructive tools.
             CONFIRMATION_HMAC_SECRET: "test-only-confirmation-secret-not-used-anywhere-0123456789",

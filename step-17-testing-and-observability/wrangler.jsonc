@@ -134,7 +134,6 @@
   // `wrangler secret put BETTER_AUTH_SECRET`, and locally in .dev.vars.
   "vars": {
     "BETTER_AUTH_URL": "https://learn-mcp-step-17.echomcp.workers.dev",
-    "BETTER_AUTH_SECRET": "test-only-secret-not-used-anywhere-else-0123456789",
     // Client ID Metadata Documents stay OFF: on Workers we cannot pin DNS for
     // the metadata fetch (see src/cimd.ts). Only Dynamic Client Registration.
     "CIMD_ENABLED": "false",
