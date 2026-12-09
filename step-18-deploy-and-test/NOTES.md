@@ -142,10 +142,20 @@ Recorded only from real GitHub Actions runs in this repository.
     - one 503;
     - then `429 RESOURCE_EXHAUSTED` (quota exceeded) for every remaining prompt.
   - `deploy-production` was **skipped**.
-- **What is still open:** a release run in which the Gemini eval completes all 30 prompts and scores at least 27/30. The evaluator now:
+- **Release run `48396311889`** (2026-12-09, commit `a6ee40c`, `gemini-3.8-flash`):
+  - `eval-staging` **FAILED: 6/30 passed, 7 of 30 scored.**
+  - It stopped early when the daily quota ran out at eval-08. The exact quota was `GenerateRequestsPerDayPerProjectPerModel-FreeTier`.
+  - `deploy-production` was **skipped**.
+- **Release run `48402105779`** (2026-12-09, commit `a6ee40c`, `EVAL_MODEL=gemini-3.5-flash-lite`):
+  - `test` ✓, `eval-gate` ✓, `tenancy-staging` ✓.
+  - **`eval-staging` PASSED: 28/30 (93.3%), all 30 scored**, above the 27/30 gate. The two FAILs (eval-06 and eval-14) both called `get_sales_summary` where `answer_business_question` was expected.
+  - `deploy-production` then **waited for the required reviewer**, as designed. It was **not approved**, because production is already live (`f978a644`) and the GitHub `production` environment has no Cloudflare secrets.
+  - Details are in `EVALS.md` section 3.
+- **Evaluator hardening (commit `a6ee40c`):** the evaluator now
   - retries network failures;
   - times out a request after 2 minutes;
   - stops early on a daily-quota error, which still counts as a failure;
+  - names the exhausted quota;
   - reports the rate over all 30 prompts.
 
   Each run needs a fresh staging eval token.
@@ -166,7 +176,7 @@ Recorded only from real GitHub Actions runs in this repository.
 - ChatGPT once added product photos the server never returned; a rerun was clean.
 - For a repeat-customer question, Beta's loyalty-card discount rule (discounts, line 4) was not in the policy search's top 3.
 - The staging eval's refresh token is single use, because Better Auth rotates it. Each release run needs a new one (`npm run eval:token:staging`).
-- The Gemini free tier was too slow, overloaded (`503`) or out of quota (`429`) for a full 30-prompt run on 2026-12-09, so the automated eval gate has no passing result yet.
+- On the Gemini free tier, `gemini-3.8-flash`'s daily request quota is too small for a full 30-prompt run (it ran out after about 20 requests), so the gate uses `gemini-3.5-flash-lite` (`EVAL_MODEL` in the `staging-eval` environment). The automated gate tests Gemini, not Claude or ChatGPT; those two are covered by the manual runs.
 - The GitHub `production` environment has no Cloudflare secrets yet, so `deploy-production` cannot deploy from CI until they are added. The live production version was released by hand, with approval.
 
 ## Project defence

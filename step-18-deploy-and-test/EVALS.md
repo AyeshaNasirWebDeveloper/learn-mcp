@@ -91,8 +91,10 @@ The per-prompt notes for production are in `NOTES.md`, and the screenshots are i
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | staging (`6f92a848`, commit `d57738a`) | gemini, gemini-3.8-flash | **incomplete:** 7 of 30 run (6 PASS, 1 ERROR), no score | not reached (job timed out at 30 min; `deploy-production` skipped) | GitHub Actions run `48335547247`, job `eval-staging` |
 | 2026-12-09 | staging (commit `812e05a`) | gemini, gemini-3.8-flash | **FAIL: 1/30 passed, 1 of 30 scored** | FAIL (`deploy-production` skipped) | GitHub Actions run `48356362866`, job `eval-staging` |
+| 2026-12-09 | staging (commit `a6ee40c`) | gemini, gemini-3.8-flash | **FAIL: 6/30 passed, 7 of 30 scored; stopped early** (daily quota `GenerateRequestsPerDayPerProjectPerModel-FreeTier` exhausted at eval-08) | FAIL (`deploy-production` skipped) | GitHub Actions run `48396311889`, job `eval-staging` |
+| 2026-12-09 | staging (commit `a6ee40c`) | gemini, **gemini-3.5-flash-lite** | **PASS: 28/30 (93.3%), 30 of 30 scored** | **PASS** (`deploy-production` then waited for the reviewer; not approved) | GitHub Actions run `48402105779`, job `eval-staging` (20:52–20:59Z), artifact `staging-eval-a6ee40c…` |
 
-**What went wrong on those two runs (Gemini free tier, not the server):**
+**What went wrong on the failed runs (Gemini free tier, not the server):**
 
 - **Run `48335547247`:**
   - Gemini `503 UNAVAILABLE` ("high demand") retries used up the old 30-minute job limit.
@@ -104,6 +106,20 @@ The per-prompt notes for production are in `NOTES.md`, and the screenshots are i
   - eval-04 PASSED.
   - eval-05 to eval-30 all failed with `429 RESOURCE_EXHAUSTED` ("You exceeded your current quota"): 109 retries over about 100 minutes and no recovery. That pattern fits the free tier's daily request quota for `gemini-3.8-flash`, but the cut-off error text did not show which quota it was.
   - The old summary line printed "1/30 passed (100.0%)". The percentage was over scored prompts only. The gate decision was still FAIL.
+
+- **Run `48396311889`:**
+  - The new quota stop worked: the job ended after 18 minutes with "daily quota exhausted at eval-08; 22 prompts not run".
+  - 6 PASS (eval-01 to 05 and 07). eval-06 FAILED: the model called `get_sales_summary` instead of `answer_business_question`.
+  - `gemini-3.8-flash`'s free daily quota ran out after about 20 requests, and a full run needs about 60 to 90. So I switched `EVAL_MODEL` to `gemini-3.5-flash-lite`, which has its own per-model daily quota.
+
+**The passing run, `48402105779` (`gemini-3.5-flash-lite`):**
+
+- 28 of 30 PASS. Every prompt was scored, with no retries, timeouts or quota errors. The job took 6.5 minutes.
+- Two FAILs, both the same model choice: the model called `get_sales_summary` instead of `answer_business_question`.
+  - eval-06 asks which product sold the most units.
+  - eval-14 asks for the best month by revenue.
+  - Both questions can be answered from a sales summary, so the tool descriptions could say more clearly which tool owns "top product" and "best month" questions. eval-06 failed the same way on `gemini-3.8-flash`, so this is not specific to the lighter model.
+- Some prompts called more than one tool. For example, eval-18 called `list_my_companies` and then `list_orders`. A prompt passes when its expected tool was called without an error.
 
 **Changes after those runs** (the 27/30 threshold, the 30 prompts and the scoring are unchanged):
 
