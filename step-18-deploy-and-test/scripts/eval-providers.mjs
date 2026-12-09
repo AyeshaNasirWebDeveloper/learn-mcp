@@ -42,7 +42,7 @@ function googleRetryDelayMs(detail) {
  * running out of attempts, throws: the prompt is then unscored and the gate fails.
  * Error messages carry only the provider's error status/message, never request headers.
  */
-export async function postJson({ url, headers, body, provider, fetchImpl = fetch, sleep, attempts = 5 }) {
+export async function postJson({ url, headers, body, provider, fetchImpl = fetch, sleep, attempts = 5, onRetry }) {
   const wait = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const response = await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
@@ -54,7 +54,10 @@ export async function postJson({ url, headers, body, provider, fetchImpl = fetch
       const message = String(detail?.error?.message ?? "").slice(0, 300);
       throw new Error(`${provider} API ${response.status} ${kind}: ${message}`.trim());
     }
-    await wait(googleRetryDelayMs(detail) ?? 2000 * attempt * attempt);
+    const delay = googleRetryDelayMs(detail) ?? 2000 * attempt * attempt;
+    // Reported so a slow run shows WHY it is slow (rate limit or overload), never with headers.
+    onRetry?.({ provider, status: response.status, kind: detail?.error?.status ?? detail?.error?.type ?? "error", attempt, delayMs: delay });
+    await wait(delay);
   }
   throw new Error("unreachable");
 }
@@ -131,7 +134,7 @@ export async function runGeminiPrompt({ prompt, generate, mcp, allowed = READ_ON
   return transcript;
 }
 
-export function geminiProvider({ apiKey, model, mcp, tools, fetchImpl = fetch, sleep }) {
+export function geminiProvider({ apiKey, model, mcp, tools, fetchImpl = fetch, sleep, onRetry }) {
   const declarations = tools.filter((t) => READ_ONLY_TOOLS.includes(t.name)).map(toGeminiDeclaration);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const generate = (contents) =>
@@ -147,13 +150,14 @@ export function geminiProvider({ apiKey, model, mcp, tools, fetchImpl = fetch, s
       provider: "gemini",
       fetchImpl,
       sleep,
+      onRetry,
     });
   return { offered: declarations.map((d) => d.name), runPrompt: (prompt) => runGeminiPrompt({ prompt, generate, mcp }) };
 }
 
 // ---------------------------------------------------------------- Anthropic (optional)
 
-export function anthropicProvider({ apiKey, model, mcpUrl, token, fetchImpl = fetch, sleep }) {
+export function anthropicProvider({ apiKey, model, mcpUrl, token, fetchImpl = fetch, sleep, onRetry }) {
   const serverName = "stockroom-staging";
   const toolset = {
     type: "mcp_toolset",
@@ -179,6 +183,7 @@ export function anthropicProvider({ apiKey, model, mcpUrl, token, fetchImpl = fe
         provider: "anthropic",
         fetchImpl,
         sleep,
+        onRetry,
       });
       content.push(...(result.content ?? []));
       if (result.stop_reason !== "pause_turn") break;

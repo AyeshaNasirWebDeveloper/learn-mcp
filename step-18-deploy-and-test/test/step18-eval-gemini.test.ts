@@ -105,9 +105,19 @@ describe("API failures", () => {
       json(503, { error: { code: 503, status: "UNAVAILABLE", message: "busy" } }),
       json(200, modelSays({ text: "ok" })),
     ];
-    const result = await postJson({ url: "u", headers: {}, body: {}, provider: "gemini", fetchImpl: async () => replies.shift()!, sleep: async (ms) => void waits.push(ms) });
+    const retries: string[] = [];
+    const result = await postJson({
+      url: "u",
+      headers: {},
+      body: {},
+      provider: "gemini",
+      fetchImpl: async () => replies.shift()!,
+      sleep: async (ms) => void waits.push(ms),
+      onRetry: (info) => void retries.push(`${info.status} ${info.kind} ${info.attempt}`),
+    });
     expect(result.candidates).toHaveLength(1);
     expect(waits[0]).toBe(3000);
+    expect(retries).toEqual(["429 RESOURCE_EXHAUSTED 1", "503 UNAVAILABLE 2"]);
   });
 
   it("throws on a non-retryable error or when retries run out, without the key in the message", async () => {

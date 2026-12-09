@@ -191,7 +191,9 @@ jobs:
       needs.tenancy-staging.result == 'success'
     needs: [test, eval-gate, tenancy-staging]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The free tier is rate limited: the first real run (2026-12-09) took about 4 minutes
+    # per prompt and hit the old 30-minute limit after 7 of 30 prompts.
+    timeout-minutes: 150
     environment: staging-eval
     steps:
       - uses: actions/checkout@v4

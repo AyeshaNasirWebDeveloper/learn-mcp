@@ -89,4 +89,6 @@ The per-prompt notes for production are in `NOTES.md`, and the screenshots are i
 
 | Date | Environment | Provider and model | Score | Gate | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| not run yet | staging | gemini, gemini-3.8-flash | none | none | |
+| 2026-12-09 | staging (`6f92a848`, commit `d57738a`) | gemini, gemini-3.8-flash | **incomplete:** 7 of 30 run (6 PASS, 1 ERROR), no score | not reached (job timed out at 30 min; `deploy-production` skipped) | GitHub Actions run `48335547247`, job `eval-staging` |
+
+On that run, each prompt took about 4 minutes on the free tier. eval-06 failed with Gemini `503 UNAVAILABLE` ("high demand") after the retries. The job's time limit is now 150 minutes, and the script logs every retry (status and wait), so the cause of a slow run shows in the log. A complete 30-prompt result is still outstanding. Each new run needs a fresh staging eval token.

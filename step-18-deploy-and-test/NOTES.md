@@ -115,7 +115,27 @@ The workflow is `.github/workflows/step-18-deploy-and-test.yml`, and `RELEASE.md
 
 ### CI/CD evidence
 
-Not yet recorded: this section is filled in only from real GitHub Actions runs.
+Recorded only from real GitHub Actions runs in this repository.
+
+- **Push run `48334659844`** (2026-12-09, commit `d57738a`, event `push` on `main`): **success**.
+  - `test`: 562/562 tests, 50/50 widget tests, and the retrieval eval PASS (10/10, 2/2).
+  - `eval-gate`: 57/57 checks.
+  - `deploy-staging`: staging version `6f92a848-22ea-42b2-ad9a-31fcc6ebda1b`, staging smoke test 4/4.
+  - `tenancy-staging`: cross-tenant suite 10/10 against the staging Neon branch.
+  - `eval-staging` and `deploy-production` were **skipped**, as designed for a push.
+- **Release run `48335547247`** (2026-12-09, `workflow_dispatch` on `main`, commit `d57738a`):
+  - `test` ✓, `eval-gate` ✓, `tenancy-staging` ✓. The job confirmed staging was serving `ci d57738a…`.
+  - `eval-staging` (Gemini `gemini-3.8-flash` against staging) **did not finish**. It hit the 30-minute job limit after 7 of 30 prompts:
+    - 6 PASS: eval-01, 02, 03, 04, 05 and 07;
+    - 1 ERROR: eval-06, Gemini `503 UNAVAILABLE` ("high demand").
+    - Each prompt took about 4 minutes on the free tier.
+  - **No eval score was produced, so the gate did not pass.**
+  - `deploy-production` was **skipped**: production was not deployed or approved.
+- **What this proves:**
+  - CI and the staging deploy work.
+  - The tenant-isolation check works on staging.
+  - Production is unreachable without a passing eval and a reviewer.
+- **What is still open:** a release run in which the Gemini eval completes all 30 prompts. The workflow now allows that job 150 minutes and logs each retry. The run needs a fresh staging eval token, because the one used was rotated.
 
 ## Release and rollback
 
@@ -133,6 +153,7 @@ Not yet recorded: this section is filled in only from real GitHub Actions runs.
 - ChatGPT once added product photos the server never returned; a rerun was clean.
 - For a repeat-customer question, Beta's loyalty-card discount rule (discounts, line 4) was not in the policy search's top 3.
 - The staging eval's refresh token is single use, because Better Auth rotates it. Each release run needs a new one (`npm run eval:token:staging`).
+- The Gemini free tier is slow and sometimes overloaded (`503`). The first real eval run timed out after 7 of 30 prompts, so the automated eval gate has no complete result yet.
 - The GitHub `production` environment has no Cloudflare secrets yet, so `deploy-production` cannot deploy from CI until they are added. The live production version was released by hand, with approval.
 
 ## Project defence

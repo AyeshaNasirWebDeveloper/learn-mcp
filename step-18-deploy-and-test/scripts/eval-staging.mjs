@@ -94,6 +94,8 @@ if (!Array.isArray(prompts) || prompts.length === 0) fail("evals/prompts.json ha
 for (const p of prompts) if (expectedToolFor(p) === null) fail(`${p.id} names no expected tool or widget`);
 
 const token = await accessToken();
+const onRetry = ({ status, kind, attempt, delayMs }) =>
+  console.log(`    retry: ${PROVIDER} answered ${status} ${kind}; attempt ${attempt}, waiting ${Math.round(delayMs / 1000)} s`);
 let provider;
 if (PROVIDER === "gemini") {
   const mcp = createMcpClient({ url: MCP_URL, token });
@@ -105,9 +107,9 @@ if (PROVIDER === "gemini") {
   }
   const missing = READ_ONLY_TOOLS.filter((name) => !tools.some((t) => t.name === name));
   if (missing.length) fail(`staging does not list these read-only tools: ${missing.join(", ")}`);
-  provider = geminiProvider({ apiKey, model: MODEL, mcp, tools });
+  provider = geminiProvider({ apiKey, model: MODEL, mcp, tools, onRetry });
 } else {
-  provider = anthropicProvider({ apiKey, model: MODEL, mcpUrl: MCP_URL, token });
+  provider = anthropicProvider({ apiKey, model: MODEL, mcpUrl: MCP_URL, token, onRetry });
 }
 console.log(`Eval against staging: ${prompts.length} prompts, provider ${PROVIDER}, model ${MODEL}, ${provider.offered.length} read-only tools offered, minimum pass rate ${MIN_PASS_RATE}`);
 
