@@ -1,10 +1,15 @@
 # Step 18 evaluations
 
-Step 18 uses **two** kinds of evaluation. Neither calls the Anthropic API.
+Step 18 has two families of evaluation.
 
-> **This is an alternative evaluation approach, not an Anthropic-powered eval.** The step README suggests running the step 17 eval script through the Claude API's MCP connector. This project has no Anthropic API key, and the step 17 script could not work as a gate (it used a retired model id, sent no `anthropic-version` header, crashed in stage 2 and never failed on a low score). So the automated release gate is a **deterministic** harness, and model behaviour is judged by the **manual** runs in Claude and ChatGPT below. No result here is reported as passed unless it actually ran.
+- **Deterministic (no model):** section 1. It drives the real server with fixed inputs, so a run always gives the same answer. It is a CI gate on every push.
+- **Model-based:** a model reads a natural-language request and chooses a tool.
+  - Section 2: manual runs of the 30 prompts in Claude and ChatGPT, the two target clients.
+  - Section 3: an automated eval of the same 30 prompts against **staging**, using **Google Gemini** (Anthropic optional). It is the release gate before a production approval.
 
-## 1. Automated: deterministic eval harness (required CI gate)
+The step 17 eval script could not be reused as a gate: it used a retired model id, crashed in its second stage and never failed on a low score. So `scripts/eval-staging.mjs` replaces it in step 18. No result in this file is reported unless it actually ran.
+
+## 1. Deterministic eval harness (CI gate)
 
 `npm run evals` runs `evals/deterministic/server.eval.ts` in the Workers runtime and scores it with `scripts/eval-gate.mjs`.
 
@@ -30,25 +35,58 @@ It drives the **real** server: the same `createServer`, the real OAuth token che
 - Planted bug: the guard that refuses a company-id argument was disabled in `src/identity.ts`. Result: gate **FAIL**, tenant-isolation 8/9 (88.9%), exit 1. The file was then restored byte for byte.
 - A report with one security check marked skipped: gate **FAIL**, security 80%, exit 1.
 
-**Result on the current code (2026-12-07):** PASS, 56/56 checks (100%), exit 0.
+**Results:** PASS, 56/56 checks on 2026-12-07; PASS, 57/57 checks on 2026-12-09, before the production release.
 
 What it does not cover: how a model chooses tools from a natural-language request. The manual runs below cover that. Real row-level security on Neon is covered by `npm run test:tenancy:db` against the staging branch.
 
-## 2. Manual: 30 prompts in Claude and 30 in ChatGPT
+## 2. Model-based, manual: 30 prompts in Claude and in ChatGPT
 
-The 30 prompts in `evals/prompts.json` (expected tool, expected widget, expected behaviour) are run by hand: once in Claude (claude.ai or Claude Desktop) and once in ChatGPT, against **staging** before a production approval.
+The 30 prompts in `evals/prompts.json` (expected tool, expected widget, expected behaviour) were run by hand in Claude (claude.ai or Claude Desktop) and in ChatGPT: first against staging, then against production after the release.
 
 For each prompt, record: the tool the client chose, whether that is the expected tool, whether the widget showed, whether the answer was correct, and any client difference. Pass rule for a release: at least 27 of 30 (90%) correct tool choices in each client, and no tenant-isolation or security failure.
 
 | Run | Environment | Client | Correct tool | Widget shown when expected | Notes |
 | --- | --- | --- | --- | --- | --- |
-| pending | staging | Claude | 0/30 run | 0/30 run | staging is deployed and seeded (2026-12-08); the 30-prompt pass has not started |
-| pending | staging | ChatGPT | 0/30 run | 0/30 run | staging is deployed and seeded (2026-12-08); the 30-prompt pass has not started |
+| 2026-12-08 to 09 | staging (736c62e8) | Claude | 30/30 | yes | after reruns in new chats |
+| 2026-12-08 to 09 | staging (736c62e8) | ChatGPT | 30/30 | yes | after reconnecting the app; eval-18 refusal accepted as PASS |
+| 2026-12-09 | production (f978a644) | Claude | 28/30 | 2 PARTIAL | eval-09 and eval-22: Claude drew its own chart instead of the server widget |
+| 2026-12-09 | production (f978a644) | ChatGPT | 28/30 | 2 PARTIAL | eval-02: no ranked top 5; eval-22: its own chart |
 
 **Ad-hoc checks so far (not part of the 30-prompt score).** On staging, 2026-12-08, `get_sales_summary` returned the correct 2025 totals in both clients: Claude as Alpha Traders and ChatGPT as Beta Retail, each PKR 536,650 from 250 orders (1,615 units). ChatGPT's monthly breakdown (12 months, December highest at PKR 79,495, February lowest at PKR 22,530) matched a direct database check. None of the 30 prompts expects `get_sales_summary`, so these checks don't count towards the score. Details are in `TEST-PLAN.md` under Run log.
 
-Results are recorded per prompt in `NOTES.md`, and this table is updated with the actual numbers.
+The per-prompt notes for production are in `NOTES.md`, and the screenshots are in this folder.
 
-## 3. Optional: Gemini (not set up)
+## 3. Model-based, automated: eval against staging (release gate)
 
-The owner allowed supplementary AI evaluations with Gemini, as long as they are optional. A `GEMINI_API_KEY` exists in this machine's shell environment, but I have not tested it and I have not built a Gemini eval. It is not part of any gate.
+`npm run eval:staging` (`scripts/eval-staging.mjs`) sends each of the 30 prompts in `evals/prompts.json` to a model that has the deployed **staging** server's read-only tools. A prompt passes when the model called its expected tool (for a widget prompt, the tool that opens that widget) and the call did not return an error (scoring: `scripts/claude-eval-score.mjs`, the same for every provider). The run fails below 90% (27/30; the threshold can be raised but the script refuses a lower one), when any prompt can't be scored (an API error after retries counts), or when a setting is missing. It refuses the production URL.
+
+**Provider** (`scripts/eval-providers.mjs`), set by `EVAL_PROVIDER`:
+
+| Provider | Key | How the tools are reached |
+| --- | --- | --- |
+| `gemini` (default) | `GEMINI_API_KEY` | Google Gemini API `generateContent` with function calling. The script is a real MCP client (`scripts/mcp-client.mjs`, Streamable HTTP, protocol 2026-07-28): it calls `tools/list` on staging, offers the model only the 16 read-only tools, and runs each call with `tools/call` on staging. |
+| `anthropic` (optional) | `ANTHROPIC_API_KEY` | Claude API with the hosted MCP connector, which calls staging itself. |
+
+**Deviation from the official README.** The step 18 README asks for the step 17 eval script "with the Anthropic API key as a CI secret", and the bootcamp's stack names the Claude API's MCP connector. I have no Anthropic API credits, so the gate runs with Gemini instead. What stays the same: the 30 prompts, the scoring, the 27/30 threshold, the staging-only rule, the cross-tenant suite and the manual production approval. What differs: the model being tested is not one of the two target clients (Claude and ChatGPT stay covered by the manual runs in section 2), and the tool loop runs in my script instead of Anthropic's connector. Switching back is one setting: `EVAL_PROVIDER=anthropic` and an `ANTHROPIC_API_KEY`. The step 18 submission checklist and the rubric in SUBMITTING.md do not include this gate.
+
+**Gemini free tier, checked 2026-12-09** (Google's pricing, models, rate-limits and terms pages):
+- Default model `gemini-3.8-flash` (listed as Stable); `EVAL_MODEL` changes it. A metadata request with the key confirmed it supports `generateContent`. `gemini-2.5-flash` is deprecated.
+- Free of charge for input and output on the free tier. The pricing page shows the free rates "through December 31, 2026"; re-check after that date.
+- Rate limits are per Google Cloud project and shown in AI Studio, not on the docs page. The script waits 5 s between prompts (`EVAL_DELAY_MS`) and retries 429 and 5xx answers using Google's `retryDelay`; a prompt that still fails is unscored, so the gate fails rather than passing.
+- **Data use:** on the free tier Google may use prompts and responses to improve its products, and human reviewers may read them. Only the synthetic staging test company's data goes to Gemini: never run this against production or real customer data. The free tier is not offered for apps used in the EEA, Switzerland or the UK.
+
+**Safety:** the staging token is for a test user, from `npm run eval:token:staging`, with scope `tools:read` only; only read-only tools are offered, and any other tool the model names is refused before it reaches the server. Keys go in a request header, never a URL, and are masked in GitHub Actions logs.
+
+**Tests:** `test/step18-claude-eval-score.test.ts` (scoring and the gate) and `test/step18-eval-gemini.test.ts` (Gemini response parsing, the tool loop, refusal of tools not offered, retries and API failures, and the MCP client's headers, pagination, SSE and errors), all without network.
+
+**Format check (2026-12-09):** one synthetic request ("Find tea products", a fake `find_products` tool, no staging and no business data) to `gemini-3.8-flash` was accepted. The model called the tool, received the result, and answered; it scored PASS. This only shows the request format works; it is **not** an eval result.
+
+**Configuration:**
+- The GitHub `staging-eval` environment (branch `main` only) holds `GEMINI_API_KEY`, `STAGING_EVAL_CLIENT_ID` and `STAGING_EVAL_REFRESH_TOKEN`.
+- The workflow job `eval-staging` runs only in a release run (`workflow_dispatch` on `main`). Its report is kept as a CI artifact (`evals/results/staging-eval.{json,md}`, git-ignored).
+
+**Real 30-prompt results.** Only real runs are listed. The unit tests and the format check above are not eval results.
+
+| Date | Environment | Provider and model | Score | Gate | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| not run yet | staging | gemini, gemini-3.8-flash | none | none | |

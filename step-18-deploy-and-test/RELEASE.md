@@ -17,28 +17,47 @@
 
 Every environment has its own `BETTER_AUTH_SECRET` and `CONFIRMATION_HMAC_SECRET`. A token is minted for one environment's `/mcp` URL (its audience), so a staging token never works on production.
 
-## Before a release
+## Release procedure (matches `.github/workflows/step-18-deploy-and-test.yml`)
 
-- [ ] Version: bump `version` in `package.json` (semver: breaking tool change = major) and add a line to the changelog below.
-- [ ] Breaking tool change (renamed field, removed tool)? Keep the old field or tool for one release and say so in the changelog.
-- [ ] CI is green on main: tests, typecheck, architecture check, retrieval eval.
-- [ ] Staging deployed by CI, staging smoke test passed.
-- [ ] Cross-tenant suite passed against the staging Neon branch.
-- [ ] Eval gate passed (pass rate at or above the gate; report kept as a CI artifact).
-- [ ] Any new Neon migration was applied to staging first, then to production, before the production deploy.
-- [ ] The cross-client test plan (`TEST-PLAN.md`) passed on staging.
-- [ ] Note the current production version id: `npm run deployments:production`.
+Production is deployed only by a **release run** that a person starts and a reviewer approves, never by a push.
 
-## Release
+1. **CI checks (every push and pull request).**
+   - `test`: `npm run typecheck`, `scripts/check-architecture.sh`, `npm test` (unit, cross-tenant, skills, Durable Object, queue, Workflow and widget tests) and `npm run eval:retrieval`.
+   - `eval-gate`: `npm run evals`, the deterministic gate in `evals/gate.json`.
+2. **Staging deploy (push to `main` only, after both pass).** `deploy-staging` uses the GitHub `staging` environment's secrets. It runs the staging D1 migrations, then deploys with the message `ci <commit sha>`.
+3. **Staging smoke and tenant isolation.**
+   - `deploy-staging` runs `npm run smoke:staging`.
+   - `tenancy-staging` then runs the cross-tenant suite (`npm run test:tenancy:db`) against the staging Neon branch. Its writes are rolled back.
+4. **Model evaluation gate (release run only).**
+   - Before the run, put a fresh single-use staging eval token in GitHub (refresh tokens rotate):
+     ```
+     npm run eval:token:staging
+     gh secret set -f .env.staging-eval --env staging-eval
+     ```
+     Then delete `.env.staging-eval`. The token is for a staging test user and carries only `tools:read`.
+   - Start the run with **Actions → step-18 deploy and test → Run workflow** on `main`. It runs `test` and `eval-gate` again.
+   - `tenancy-staging` first checks that staging's latest deployment message is `ci <this sha>`, so the eval tests the commit being released. Then it reruns the cross-tenant suite.
+   - Last comes `eval-staging` (GitHub `staging-eval` environment). It runs the 30 prompts through Gemini (or the Claude API if the environment variable `EVAL_PROVIDER` is `anthropic`) against staging, and fails below 27/30.
+5. **Manual production approval.** `deploy-production` runs only in a release run on `main`, and only after `test`, `eval-gate`, `tenancy-staging` and `eval-staging` have all succeeded. It then waits for a required reviewer on the GitHub `production` environment: **Review deployments → production → Approve** (or **Reject**).
+6. **Production deploy and smoke (only after approval).**
+   - CI prints the current production version (the rollback target).
+   - It applies the production D1 migrations, deploys with the message `ci release <sha>` and runs `npm run smoke:production`.
+   - It needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `production` environment.
+   - Neon migrations are not part of the workflow. Apply them by hand, staging first, before approving.
+7. **Rollback.** See the Rollback section below. A failing production smoke test fails the job, but it does not roll back on its own.
 
-1. Approve the `deploy-production` job in GitHub (Actions → the run → Review deployments).
-2. CI deploys and runs the production smoke test.
-3. **Gradual rollout (optional, for risky changes):** upload without deploying, then split traffic:
-   ```
-   npm run versions:upload:production
-   npx wrangler versions deploy <new-version-id>@10% <old-version-id>@90% --env production
-   ```
-   Watch for an hour, then move to 100%.
+**Before approving, also check:**
+
+- `version` in `package.json` is bumped (semver) and the changelog below has a line for this release. For a breaking tool change, keep the old field or tool for one release.
+- Any new Neon migration was applied to staging first, then to production.
+- The cross-client plan (`TEST-PLAN.md`) passed on staging in Claude and ChatGPT.
+
+**Optional, a gradual rollout for a risky change (by hand, outside CI):**
+```
+npm run versions:upload:production
+npx wrangler versions deploy <new-version-id>@10% <old-version-id>@90% --env production
+```
+Watch for an hour, then move it to 100%.
 
 ## Watch after each release (first hour)
 
@@ -77,4 +96,4 @@ Evidence: `npx wrangler deployments list --env staging` shows the three deployme
 
 ## Changelog
 
-- 1.0.0 (Step 18): staging and production environments, per-environment secrets, CI/CD with staging smoke, cross-tenant and eval gates, manual production approval.
+- 1.0.0 (Step 18): staging and production environments, per-environment secrets, CI/CD with staging smoke, cross-tenant and eval gates, manual production approval. Production version `f978a644` (commit `1cffa42`), released by hand on 2026-12-09.

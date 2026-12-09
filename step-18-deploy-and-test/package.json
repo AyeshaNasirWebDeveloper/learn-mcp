@@ -45,7 +45,9 @@
     "eval:retrieval:real": "node --env-file-if-exists=.dev.vars --env-file=.env.embed scripts/eval-retrieval.mjs --embedder workers-ai",
     "db:explain": "node --env-file=.dev.vars scripts/explain-search.mjs",
     "eval:hybrid": "node --env-file=.dev.vars --env-file=.env.embed scripts/hybrid-check.mjs",
-    "evals": "npm run build:skills && npm run build:widgets && node scripts/eval-gate.mjs"
+    "evals": "npm run build:skills && npm run build:widgets && node scripts/eval-gate.mjs",
+    "eval:staging": "node scripts/eval-staging.mjs",
+    "eval:token:staging": "node scripts/staging-eval-token.mjs"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.29",

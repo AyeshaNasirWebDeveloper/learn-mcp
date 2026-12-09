@@ -12,3 +12,4 @@ src/skills/generated/
 
 # Step 18: deterministic eval run output (CI keeps it as an artifact)
 evals/results/
+.env.staging-eval

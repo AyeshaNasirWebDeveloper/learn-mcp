@@ -1,0 +1,263 @@
+# Step 18: CI/CD for the deploy-and-test server.
+#
+#   push / pull request touching the step  ->  test       typecheck, architecture check, unit +
+#                                                         cross-tenant + widget tests, retrieval eval
+#                                            ->  eval-gate  deterministic eval harness (no LLM, no secrets)
+#   push to main (after test AND eval-gate)  ->  deploy-staging   D1 migrations (staging), deploy, smoke test
+#                                            ->  tenancy-staging  cross-tenant suite on the staging Neon branch
+#
+#   RELEASE = a person runs this workflow by hand ("Run workflow" on main). Production is never
+#   deployed by a push. The release run does:
+#     test -> eval-gate -> tenancy-staging (also checks staging serves THIS commit)
+#          -> eval-staging          the 30 prompts against staging through a model with the staging
+#                                   server's read-only tools; fails below 90% (27/30). Provider:
+#                                   Gemini by default (free tier); Anthropic (the README's choice)
+#                                   by setting the staging-eval variable EVAL_PROVIDER=anthropic
+#          -> deploy-production     waits for a required reviewer on the GitHub "production"
+#                                   environment, then D1 migrations (production), deploy, smoke test
+#
+# Secrets live in GitHub ENVIRONMENTS, never at repository level and never in this file:
+#   staging       CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STAGING_DATABASE_URL,
+#                 STAGING_APP_DATABASE_URL, STAGING_NEON_BRANCH_ID
+#   staging-eval  GEMINI_API_KEY (or ANTHROPIC_API_KEY), STAGING_EVAL_CLIENT_ID,
+#                 STAGING_EVAL_REFRESH_TOKEN; optional variables EVAL_PROVIDER, EVAL_MODEL
+#   production    CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   (required reviewers: on)
+# The Worker's own secrets (BETTER_AUTH_SECRET, CONFIRMATION_HMAC_SECRET) are set per environment
+# with `wrangler secret put --env ...`; deploys keep them and CI never sees them.
+name: step-18 deploy and test
+
+on:
+  push:
+    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18-deploy-and-test.yml"]
+  pull_request:
+    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18-deploy-and-test.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One run per branch at a time; a newer push waits instead of racing a deploy.
+concurrency:
+  group: step-18-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Architecture check (ARCHITECTURE.md boundaries)
+        run: bash scripts/check-architecture.sh
+      - name: Unit, cross-tenant, skills, Durable Object, queue, workflow and widget tests (no network)
+        run: npm test
+      - name: Retrieval eval (deterministic test embedder)
+        run: npm run eval:retrieval
+
+  eval-gate:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Deterministic eval gate (exit 1 below the thresholds in evals/gate.json)
+        run: npm run evals
+      - name: Keep the eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.sha }}
+          path: step-18-deploy-and-test/evals/results/
+          if-no-files-found: error
+
+  deploy-staging:
+    # Only a push to main deploys, and only to staging.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, eval-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: step-18-deploy-staging
+      cancel-in-progress: false
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.echomcp.workers.dev/mcp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Apply D1 auth migrations (staging only)
+        run: npm run d1:migrate:staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy to staging (the message records the commit)
+        run: npm run deploy:staging -- --message "ci ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test staging
+        run: npm run smoke:staging
+
+  tenancy-staging:
+    # After a staging deploy (push to main), and again in a release run.
+    needs: [deploy-staging]
+    # always() is needed because deploy-staging is skipped in a release run; !cancelled()
+    # keeps a cancelled run from going on.
+    if: |
+      always() && !cancelled() &&
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && needs.deploy-staging.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && needs.deploy-staging.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Release run only, staging must be serving this commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          last=$(npx wrangler deployments list --env staging | grep "Message:" | tail -1)
+          if ! printf '%s' "$last" | grep -q "ci ${GITHUB_SHA}"; then
+            echo "::error::staging is not serving ${GITHUB_SHA}. Push this commit to main first and let it deploy to staging."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Refuse to run without the staging database secrets
+        run: |
+          for name in DATABASE_URL APP_DATABASE_URL NEON_DEV_BRANCH_ID; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set for the staging environment"; exit 1; fi
+          done
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          APP_DATABASE_URL: ${{ secrets.STAGING_APP_DATABASE_URL }}
+          NEON_DEV_BRANCH_ID: ${{ secrets.STAGING_NEON_BRANCH_ID }}
+      - name: Cross-tenant suite against the staging Neon branch (writes are rolled back)
+        # The npm script reads .dev.vars; an empty one lets the real values come from env.
+        run: touch .dev.vars && npm run test:tenancy:db
+        env:
+          RUN_DB_TESTS: "1"
+          DEPLOY_ENV: staging
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          APP_DATABASE_URL: ${{ secrets.STAGING_APP_DATABASE_URL }}
+          NEON_DEV_BRANCH_ID: ${{ secrets.STAGING_NEON_BRANCH_ID }}
+
+  eval-staging:
+    # Release runs only: it uses a single-use refresh token (and API quota or credits).
+    # Every needed job must have SUCCEEDED. (An explicit check, because deploy-staging is
+    # skipped in a release run, and a skipped job upstream would otherwise skip this one.)
+    if: |
+      always() && !cancelled() &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      needs.test.result == 'success' && needs.eval-gate.result == 'success' &&
+      needs.tenancy-staging.result == 'success'
+    needs: [test, eval-gate, tenancy-staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging-eval
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Eval against staging (exit 1 below 90%, 27/30)
+        run: npm run eval:staging
+        env:
+          EVAL_PROVIDER: ${{ vars.EVAL_PROVIDER || 'gemini' }}
+          EVAL_MODEL: ${{ vars.EVAL_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STAGING_EVAL_CLIENT_ID: ${{ secrets.STAGING_EVAL_CLIENT_ID }}
+          STAGING_EVAL_REFRESH_TOKEN: ${{ secrets.STAGING_EVAL_REFRESH_TOKEN }}
+      - name: Keep the staging eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-eval-${{ github.sha }}
+          path: step-18-deploy-and-test/evals/results/
+          if-no-files-found: warn
+
+  deploy-production:
+    # Never on push: only a release run on main, after every gate above, and only once a
+    # required reviewer approves the job in the GitHub "production" environment.
+    if: |
+      always() && !cancelled() &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      needs.test.result == 'success' && needs.eval-gate.result == 'success' &&
+      needs.tenancy-staging.result == 'success' && needs.eval-staging.result == 'success'
+    needs: [test, eval-gate, tenancy-staging, eval-staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: step-18-deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.echomcp.workers.dev/mcp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Record the version to roll back to
+        run: npx wrangler deployments list --env production | grep -E "Version\(s\)" | tail -1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply D1 auth migrations (production)
+        run: npm run d1:migrate:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy to production
+        run: npm run deploy:production -- --message "ci release ${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test production (on failure, roll back by hand to the version recorded above; see RELEASE.md)
+        run: npm run smoke:production
