@@ -1,0 +1,14 @@
+.vitest/
+.dev.vars
+.env.embed
+MANUAL-ACTIONS.md
+PROGRESS-LOG.md
+
+# Step 09: generated widget pages (npm run build:widgets rebuilds them)
+src/ui/generated/
+
+# Step 10: the skills/ folder is bundled into this generated module (npm run build:skills)
+src/skills/generated/
+
+# Step 18: deterministic eval run output (CI keeps it as an artifact)
+evals/results/

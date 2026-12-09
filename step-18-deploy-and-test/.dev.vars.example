@@ -1,0 +1,29 @@
+# Step 18: Deploy and Test — .dev.vars example (placeholders only).
+# Copy to .dev.vars (git-ignored) and fill in real values. Never commit .dev.vars.
+# Deployed secrets are NOT read from this file: staging and production each get
+# their own BETTER_AUTH_SECRET and CONFIRMATION_HMAC_SECRET with
+# `wrangler secret put <NAME> --env staging|production` (or a deploy --secrets-file).
+
+# --- Local Worker (npm run dev) ---
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_SECRET=placeholder-generate-with-node-crypto-randomBytes-48-base64url
+CONFIRMATION_HMAC_SECRET=placeholder-generate-with-node-crypto-randomBytes-48-base64url
+CIMD_ENABLED=false
+EMBEDDER=test
+IMPORT_FAULT_INJECTION=off
+
+# --- Which environment the database scripts act on: staging or production (no default) ---
+DEPLOY_ENV=staging
+
+# --- Neon (one branch per environment; values for the branch named by DEPLOY_ENV) ---
+# Branch id from the Neon console, e.g. br-xxxx-xxxx-xxxxxxxx (scripts refuse any other branch).
+NEON_DEV_BRANCH_ID=br-placeholder
+# Owner connection string (migrations and seeding only, never given to the Worker):
+DATABASE_URL=postgresql://neondb_owner:PASSWORD@ep-placeholder.REGION.aws.neon.tech/neondb?sslmode=require
+# Connector role (no BYPASSRLS); used to create the Hyperdrive configs and for test:db:
+APP_DATABASE_URL=postgresql://stockroom_app:PASSWORD@ep-placeholder.REGION.aws.neon.tech/neondb?sslmode=require
+
+# --- wrangler dev only: Hyperdrive local connections (stockroom_app role) ---
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_app:PASSWORD@ep-placeholder.REGION.aws.neon.tech/neondb?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_app:PASSWORD@ep-placeholder.REGION.aws.neon.tech/stockroom_enterprise?sslmode=require
+
