@@ -135,7 +135,20 @@ Recorded only from real GitHub Actions runs in this repository.
   - CI and the staging deploy work.
   - The tenant-isolation check works on staging.
   - Production is unreachable without a passing eval and a reviewer.
-- **What is still open:** a release run in which the Gemini eval completes all 30 prompts. The workflow now allows that job 150 minutes and logs each retry. The run needs a fresh staging eval token, because the one used was rotated.
+- **Release run `48356362866`** (2026-12-09, `workflow_dispatch` on `main`, commit `812e05a`):
+  - `test` ✓, `eval-gate` ✓, `tenancy-staging` ✓. The staging token refresh worked.
+  - `eval-staging` **FAILED: 1/30 passed, only 1 of 30 prompts scored.** The Gemini free tier failed:
+    - 2 network timeouts;
+    - one 503;
+    - then `429 RESOURCE_EXHAUSTED` (quota exceeded) for every remaining prompt.
+  - `deploy-production` was **skipped**.
+- **What is still open:** a release run in which the Gemini eval completes all 30 prompts and scores at least 27/30. The evaluator now:
+  - retries network failures;
+  - times out a request after 2 minutes;
+  - stops early on a daily-quota error, which still counts as a failure;
+  - reports the rate over all 30 prompts.
+
+  Each run needs a fresh staging eval token.
 
 ## Release and rollback
 
@@ -153,7 +166,7 @@ Recorded only from real GitHub Actions runs in this repository.
 - ChatGPT once added product photos the server never returned; a rerun was clean.
 - For a repeat-customer question, Beta's loyalty-card discount rule (discounts, line 4) was not in the policy search's top 3.
 - The staging eval's refresh token is single use, because Better Auth rotates it. Each release run needs a new one (`npm run eval:token:staging`).
-- The Gemini free tier is slow and sometimes overloaded (`503`). The first real eval run timed out after 7 of 30 prompts, so the automated eval gate has no complete result yet.
+- The Gemini free tier was too slow, overloaded (`503`) or out of quota (`429`) for a full 30-prompt run on 2026-12-09, so the automated eval gate has no passing result yet.
 - The GitHub `production` environment has no Cloudflare secrets yet, so `deploy-production` cannot deploy from CI until they are added. The live production version was released by hand, with approval.
 
 ## Project defence

@@ -37,26 +37,65 @@ function googleRetryDelayMs(detail) {
   return Number.isFinite(seconds) ? Math.min(seconds * 1000, 60000) : null;
 }
 
+/** Google's QuotaFailure violations ("which quota ran out"), if the error carries them. */
+function quotaViolations(detail) {
+  const details = Array.isArray(detail?.error?.details) ? detail.error.details : [];
+  return details.flatMap((d) => (Array.isArray(d?.violations) ? d.violations : []));
+}
+
+/** True when a 429 says a DAILY quota is used up: waiting minutes will not help. */
+export function isDailyQuotaError(detail) {
+  return quotaViolations(detail).some((v) => /per ?day/i.test(`${v?.quotaId ?? ""} ${v?.quotaMetric ?? ""}`));
+}
+
+/** Thrown when a daily quota is exhausted, so the run can stop early. Still a failure, never a pass. */
+export class DailyQuotaError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "DailyQuotaError";
+  }
+}
+
+export const REQUEST_TIMEOUT_MS = 120000;
+
 /**
- * POSTs JSON with retries for rate limits (429) and server errors (5xx). Any other error, or
- * running out of attempts, throws: the prompt is then unscored and the gate fails.
- * Error messages carry only the provider's error status/message, never request headers.
+ * POSTs JSON with retries for rate limits (429), server errors (5xx) and network failures
+ * (a dropped connection, or no answer within timeoutMs). A daily-quota 429 is not retried: it
+ * throws DailyQuotaError at once. Any other error, or running out of attempts, throws: the
+ * prompt is then unscored and the gate fails. Error messages carry only the provider's error
+ * status, message and quota name, never request headers.
  */
-export async function postJson({ url, headers, body, provider, fetchImpl = fetch, sleep, attempts = 5, onRetry }) {
+export async function postJson({ url, headers, body, provider, fetchImpl = fetch, sleep, attempts = 5, onRetry, timeoutMs = REQUEST_TIMEOUT_MS }) {
   const wait = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const response = await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      // Network failure or timeout: the request never got an answer.
+      const reason = error?.name === "TimeoutError" || error?.name === "AbortError" ? `no answer within ${Math.round(timeoutMs / 1000)} s` : String(error?.message ?? error);
+      if (attempt === attempts) throw new Error(`${provider} API network error: ${reason}`);
+      const delay = 2000 * attempt * attempt;
+      onRetry?.({ provider, status: 0, kind: `NETWORK (${reason})`, attempt, delayMs: delay });
+      await wait(delay);
+      continue;
+    }
     if (response.ok) return response.json();
     const detail = await response.json().catch(() => ({}));
+    const kind = detail?.error?.status ?? detail?.error?.type ?? "error";
+    const quotas = quotaViolations(detail).map((v) => v?.quotaId ?? v?.quotaMetric).filter(Boolean);
+    const message = `${provider} API ${response.status} ${kind}: ${String(detail?.error?.message ?? "").split("\n")[0].slice(0, 200)}${quotas.length ? ` [quota: ${quotas.join(", ")}]` : ""}`.trim();
+    if (response.status === 429 && isDailyQuotaError(detail)) throw new DailyQuotaError(message);
     const retryable = response.status === 429 || response.status >= 500;
-    if (!retryable || attempt === attempts) {
-      const kind = detail?.error?.status ?? detail?.error?.type ?? "error";
-      const message = String(detail?.error?.message ?? "").slice(0, 300);
-      throw new Error(`${provider} API ${response.status} ${kind}: ${message}`.trim());
-    }
+    if (!retryable || attempt === attempts) throw new Error(message);
     const delay = googleRetryDelayMs(detail) ?? 2000 * attempt * attempt;
     // Reported so a slow run shows WHY it is slow (rate limit or overload), never with headers.
-    onRetry?.({ provider, status: response.status, kind: detail?.error?.status ?? detail?.error?.type ?? "error", attempt, delayMs: delay });
+    onRetry?.({ provider, status: response.status, kind, attempt, delayMs: delay });
     await wait(delay);
   }
   throw new Error("unreachable");

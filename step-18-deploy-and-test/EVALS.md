@@ -90,5 +90,28 @@ The per-prompt notes for production are in `NOTES.md`, and the screenshots are i
 | Date | Environment | Provider and model | Score | Gate | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | staging (`6f92a848`, commit `d57738a`) | gemini, gemini-3.8-flash | **incomplete:** 7 of 30 run (6 PASS, 1 ERROR), no score | not reached (job timed out at 30 min; `deploy-production` skipped) | GitHub Actions run `48335547247`, job `eval-staging` |
+| 2026-12-09 | staging (commit `812e05a`) | gemini, gemini-3.8-flash | **FAIL: 1/30 passed, 1 of 30 scored** | FAIL (`deploy-production` skipped) | GitHub Actions run `48356362866`, job `eval-staging` |
 
-On that run, each prompt took about 4 minutes on the free tier. eval-06 failed with Gemini `503 UNAVAILABLE` ("high demand") after the retries. The job's time limit is now 150 minutes, and the script logs every retry (status and wait), so the cause of a slow run shows in the log. A complete 30-prompt result is still outstanding. Each new run needs a fresh staging eval token.
+**What went wrong on those two runs (Gemini free tier, not the server):**
+
+- **Run `48335547247`:**
+  - Gemini `503 UNAVAILABLE` ("high demand") retries used up the old 30-minute job limit.
+  - eval-03 finished in 17 seconds, which shows the evaluator and staging themselves are fast.
+- **Run `48356362866`:**
+  - The token refresh and `tools/list` worked.
+  - eval-01 and eval-02 failed with a network "fetch failed" after about 5 minutes without an answer.
+  - eval-03 failed with a 503.
+  - eval-04 PASSED.
+  - eval-05 to eval-30 all failed with `429 RESOURCE_EXHAUSTED` ("You exceeded your current quota"): 109 retries over about 100 minutes and no recovery. That pattern fits the free tier's daily request quota for `gemini-3.8-flash`, but the cut-off error text did not show which quota it was.
+  - The old summary line printed "1/30 passed (100.0%)". The percentage was over scored prompts only. The gate decision was still FAIL.
+
+**Changes after those runs** (the 27/30 threshold, the 30 prompts and the scoring are unchanged):
+
+- Every Gemini request has a 2-minute timeout.
+- Network failures and timeouts are retried with the same backoff and 5-attempt cap as 429 and 5xx errors.
+- A `429` whose quota is a **per-day** quota stops the run at once instead of waiting. The remaining prompts stay unscored, so the run is still a **FAIL**.
+- Errors now name the quota (Google's `quotaId`).
+- The pass rate is reported over all 30 prompts.
+- Each retry is logged.
+- The job time limit is 150 minutes.
+- Tests cover all of these without network.

@@ -27,7 +27,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { READ_ONLY_TOOLS, expectedToolFor, scorePrompt, summarize } from "./claude-eval-score.mjs";
 import { createMcpClient } from "./mcp-client.mjs";
-import { PROVIDERS, anthropicProvider, geminiProvider } from "./eval-providers.mjs";
+import { DailyQuotaError, PROVIDERS, anthropicProvider, geminiProvider } from "./eval-providers.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const MCP_URL = process.env.STAGING_MCP_URL || "https://learn-mcp-step-18-staging.echomcp.workers.dev/mcp";
@@ -114,7 +114,9 @@ if (PROVIDER === "gemini") {
 console.log(`Eval against staging: ${prompts.length} prompts, provider ${PROVIDER}, model ${MODEL}, ${provider.offered.length} read-only tools offered, minimum pass rate ${MIN_PASS_RATE}`);
 
 const results = [];
+let stoppedEarly = "";
 for (const [index, prompt] of prompts.entries()) {
+  if (stoppedEarly) break;
   if (index > 0 && DELAY_MS > 0) await new Promise((resolve) => setTimeout(resolve, DELAY_MS)); // free-tier pacing
   try {
     const scored = scorePrompt(prompt, await provider.runPrompt(prompt));
@@ -123,14 +125,21 @@ for (const [index, prompt] of prompts.entries()) {
   } catch (error) {
     // A prompt that could not run is not scored, so the run can't reach the gate (see summarize).
     console.log(`  ERROR ${prompt.id}  ${error instanceof Error ? error.message : String(error)}`);
+    if (error instanceof DailyQuotaError) {
+      // Waiting will not bring a daily quota back; the rest of the prompts stay unscored (FAIL).
+      stoppedEarly = `daily quota exhausted at ${prompt.id}; ${prompts.length - index - 1} prompts not run`;
+      console.log(`  STOP  ${stoppedEarly}`);
+    }
   }
 }
 
 const summary = summarize(results, MIN_PASS_RATE, prompts.length);
-const report = { ranAt: new Date().toISOString(), environment: "staging", mcpUrl: MCP_URL, provider: PROVIDER, model: MODEL, summary, results };
+const report = { ranAt: new Date().toISOString(), environment: "staging", mcpUrl: MCP_URL, provider: PROVIDER, model: MODEL, stoppedEarly: stoppedEarly || null, summary, results };
 await mkdir(path.join(ROOT, "evals", "results"), { recursive: true });
 await writeFile(path.join(ROOT, "evals", "results", "staging-eval.json"), JSON.stringify(report, null, 2));
-const line = `${summary.passed}/${prompts.length} passed (${(summary.rate * 100).toFixed(1)}%), minimum ${(MIN_PASS_RATE * 100).toFixed(0)}%, ${summary.total} of ${prompts.length} scored`;
+const line =
+  `${summary.passed}/${prompts.length} passed (${(summary.rate * 100).toFixed(1)}% of all ${prompts.length}), minimum ${(MIN_PASS_RATE * 100).toFixed(0)}%, ` +
+  `${summary.total} of ${prompts.length} scored${stoppedEarly ? `; stopped early: ${stoppedEarly}` : ""}`;
 await writeFile(
   path.join(ROOT, "evals", "results", "staging-eval.md"),
   `# Eval against staging: ${summary.gate}\n\n${line}\n\nProvider ${PROVIDER}, model ${MODEL}, run at ${report.ranAt}.\n\n` +

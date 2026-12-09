@@ -19,7 +19,11 @@ export declare function postJson(options: {
   sleep?: (ms: number) => Promise<void>;
   attempts?: number;
   onRetry?: (info: RetryInfo) => void;
+  timeoutMs?: number;
 }): Promise<any>;
+export declare const REQUEST_TIMEOUT_MS: number;
+export declare function isDailyQuotaError(detail: unknown): boolean;
+export declare class DailyQuotaError extends Error {}
 export declare function toGeminiDeclaration(tool: McpTool): { name: string; description: string; parametersJsonSchema: Record<string, unknown> };
 export declare function parseGeminiResponse(json: unknown): {
   content: { role: string; parts: unknown[] };

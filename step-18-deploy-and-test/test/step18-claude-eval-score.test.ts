@@ -48,5 +48,8 @@ describe("Claude eval against staging: scoring", () => {
     expect(summarize(run(26, 4), 0.9, 30).gate).toBe("FAIL");
     expect(summarize(run(29, 0), 0.9, 30).gate).toBe("FAIL"); // one prompt errored and was not scored
     expect(summarize([], 0.9, 30).gate).toBe("FAIL");
+    // The rate is over all 30 prompts: 1 pass out of 1 scored is 1/30, not 100%.
+    expect(summarize(run(1, 0), 0.9, 30)).toMatchObject({ passed: 1, total: 1, complete: false, gate: "FAIL" });
+    expect(summarize(run(1, 0), 0.9, 30).rate).toBeCloseTo(1 / 30);
   });
 });

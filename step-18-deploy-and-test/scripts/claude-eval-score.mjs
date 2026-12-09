@@ -71,7 +71,8 @@ export function scorePrompt(prompt, content) {
 export function summarize(results, minPassRate, expectedCount) {
   const passed = results.filter((r) => r.pass).length;
   const total = results.length;
-  const rate = total === 0 ? 0 : passed / total;
+  // The rate is over ALL expected prompts: an unscored prompt counts as not passed.
+  const rate = expectedCount === 0 ? 0 : passed / expectedCount;
   const complete = total === expectedCount;
   return { passed, total, rate, minPassRate, complete, gate: complete && rate >= minPassRate ? "PASS" : "FAIL" };
 }
