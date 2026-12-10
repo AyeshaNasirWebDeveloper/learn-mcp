@@ -1,0 +1,22 @@
+.vitest/
+.dev.vars
+.env.embed
+MANUAL-ACTIONS.md
+PROGRESS-LOG.md
+
+# Step 09: generated widget pages (npm run build:widgets rebuilds them)
+src/ui/generated/
+
+# Step 10: the skills/ folder is bundled into this generated module (npm run build:skills)
+src/skills/generated/
+
+# Step 18: deterministic eval run output (CI keeps it as an artifact)
+evals/results/
+.env.staging-eval
+
+# Step 19: explicit here too (the repo root .gitignore also covers them)
+node_modules/
+.wrangler/
+dist/
+.dev.vars*
+!.dev.vars.example

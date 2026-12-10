@@ -1,0 +1,16 @@
+{
+  "comment": "Step 18 release gate for the deterministic eval harness (evals/deterministic). minPassRate is a percentage; minChecks stops a category from passing by running fewer checks. Security-critical categories must be 100%. Change thresholds only in a reviewed change of their own, never together with the code they judge.",
+  "minTotalChecks": 56,
+  "minOverallPassRate": 100,
+  "categories": {
+    "discovery":        { "minPassRate": 100, "minChecks": 8,  "critical": false },
+    "schemas":          { "minPassRate": 100, "minChecks": 4,  "critical": false },
+    "execution":        { "minPassRate": 100, "minChecks": 2,  "critical": false },
+    "expected-outputs": { "minPassRate": 100, "minChecks": 13, "critical": false },
+    "authentication":   { "minPassRate": 100, "minChecks": 5,  "critical": true },
+    "authorization":    { "minPassRate": 100, "minChecks": 5,  "critical": true },
+    "tenant-isolation": { "minPassRate": 100, "minChecks": 9,  "critical": true },
+    "error-handling":   { "minPassRate": 100, "minChecks": 5,  "critical": false },
+    "security":         { "minPassRate": 100, "minChecks": 5,  "critical": true }
+  }
+}

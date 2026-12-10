@@ -1,0 +1,162 @@
+{
+  "comment": "Step 18/19 deterministic eval harness: what the server must expose. Change this file only together with the server change it describes, in the same review. Step 19 adds show_dashboard and the dashboard widget. Step 20 adds get_my_plan and upgrade_plan.",
+  "tools": [
+    "list_company_members",
+    "list_my_companies",
+    "get_company_settings",
+    "update_company_settings",
+    "update_company_playbook",
+    "invite_member",
+    "remove_member",
+    "describe_schema",
+    "answer_business_question",
+    "compare_designs",
+    "search_sales_policy",
+    "find_products",
+    "list_products",
+    "add_policy_document",
+    "list_orders",
+    "get_sales_summary",
+    "create_order",
+    "add_to_draft",
+    "view_draft",
+    "clear_draft",
+    "submit_draft",
+    "bulk_import_orders",
+    "get_import_status",
+    "start_sales_report",
+    "generate_sales_report",
+    "get_report_status",
+    "approve_report",
+    "cancel_sales_report",
+    "list_recent_events",
+    "subscribe_to_events",
+    "unsubscribe_from_events",
+    "list_event_subscriptions",
+    "open_order_form",
+    "show_dashboard",
+    "get_my_plan",
+    "upgrade_plan"
+  ],
+  "readOnly": [
+    "list_company_members",
+    "list_my_companies",
+    "get_company_settings",
+    "describe_schema",
+    "answer_business_question",
+    "compare_designs",
+    "search_sales_policy",
+    "find_products",
+    "list_products",
+    "list_orders",
+    "get_sales_summary",
+    "view_draft",
+    "get_import_status",
+    "get_report_status",
+    "list_recent_events",
+    "list_event_subscriptions",
+    "open_order_form",
+    "show_dashboard",
+    "get_my_plan"
+  ],
+  "destructive": [
+    "remove_member",
+    "add_policy_document",
+    "clear_draft",
+    "cancel_sales_report",
+    "unsubscribe_from_events"
+  ],
+  "widgets": [
+    "ui://stockroom/dashboard.html",
+    "ui://stockroom/order-form.html",
+    "ui://stockroom/orders-table.html",
+    "ui://stockroom/plan-status.html",
+    "ui://stockroom/sales-chart.html",
+    "ui://stockroom/task-status.html"
+  ],
+  "questions": [
+    "monthly_revenue",
+    "top_products",
+    "best_customers",
+    "revenue_by_category",
+    "revenue_by_city",
+    "average_order_value",
+    "repeat_customers",
+    "products_never_sold",
+    "largest_orders",
+    "category_share_by_month",
+    "products_bought_together"
+  ],
+  "sampleArgs": {
+    "answer_business_question": {
+      "question": "monthly_revenue"
+    },
+    "compare_designs": {
+      "question": "top_products"
+    },
+    "get_sales_summary": {
+      "group_by": "customer"
+    },
+    "list_orders": {
+      "limit": 5
+    },
+    "search_sales_policy": {
+      "question": "Can I give a new customer 15% off?"
+    },
+    "find_products": {
+      "description": "something to keep the kitchen floor clean",
+      "limit": 3
+    },
+    "invite_member": {
+      "email": "new.person@example.test",
+      "role": "member"
+    },
+    "remove_member": {
+      "email": "nobody@example.test"
+    },
+    "add_policy_document": {
+      "document_id": "eval-policy",
+      "title": "Eval policy",
+      "text": "1. Discounts above 10% need manager approval."
+    },
+    "update_company_settings": {
+      "currency": "PKR"
+    },
+    "update_company_playbook": {
+      "signoff_steps": "A manager approves any order above 100,000."
+    },
+    "show_dashboard": {
+      "intents": [
+        "sales_overview",
+        "top_products"
+      ]
+    }
+  },
+  "notFoundOk": [
+    "get_import_status",
+    "get_report_status"
+  ],
+  "isolationCalls": {
+    "list_orders": {
+      "limit": 5
+    },
+    "get_sales_summary": {
+      "group_by": "customer"
+    },
+    "answer_business_question": {
+      "question": "best_customers"
+    },
+    "compare_designs": {
+      "question": "top_products"
+    },
+    "describe_schema": {},
+    "get_company_settings": {},
+    "show_dashboard": {
+      "intents": [
+        "sales_overview",
+        "recent_orders",
+        "report_runs"
+      ]
+    }
+  }
+}
