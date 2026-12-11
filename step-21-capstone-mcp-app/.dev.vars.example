@@ -1,0 +1,12 @@
+# Copy to .dev.vars (git-ignored) and fill in LOCAL values only. Never commit .dev.vars.
+# Placeholders below are not real secrets. Generate real ones locally, for example:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+
+BETTER_AUTH_SECRET=replace-with-a-local-random-value-at-least-32-bytes
+CONFIRMATION_HMAC_SECRET=replace-with-a-different-local-random-value-at-least-32-bytes
+
+# Neon connection for the migration scripts ONLY (owner role, never given to the Worker).
+DATABASE_URL=postgresql://OWNER_USER:OWNER_PASSWORD@HOST/neondb?sslmode=require
+
+# The connector role the Worker uses through Hyperdrive, for local `wrangler dev`.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_inventory_app:CONNECTOR_PASSWORD@HOST/neondb?sslmode=require

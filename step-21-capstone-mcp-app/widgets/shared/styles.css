@@ -1,0 +1,114 @@
+/*
+ * Shared widget styles. Every colour and font comes from the HOST's CSS
+ * variables (MCP Apps style variables, applied with applyHostStyleVariables),
+ * with our own light and dark fallbacks for hosts that send none. So the
+ * widget looks native in Claude and in ChatGPT, in light and dark mode.
+ */
+:root {
+  color-scheme: light dark;
+  --w-bg: var(--color-background-primary, transparent);
+  --w-bg-alt: var(--color-background-secondary, #f4f5f7);
+  --w-text: var(--color-text-primary, #16181d);
+  --w-sub: var(--color-text-secondary, #555c69);
+  --w-line: var(--color-border-primary, #d9dce1);
+  --w-accent: var(--color-text-info, #1d5fd6);
+  --w-bar: var(--color-text-info, #2f6fe0);
+  --w-danger: var(--color-text-danger, #b42318);
+  --w-success: var(--color-text-success, #157347);
+  --w-ring: var(--color-ring-primary, #2f6fe0);
+  --w-radius: var(--border-radius-md, 8px);
+  --w-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+:root[data-theme="dark"] {
+  --w-bg-alt: var(--color-background-secondary, #23262d);
+  --w-text: var(--color-text-primary, #eceef2);
+  --w-sub: var(--color-text-secondary, #a9b0bc);
+  --w-line: var(--color-border-primary, #3a3f48);
+  --w-accent: var(--color-text-info, #7fb0ff);
+  --w-bar: var(--color-text-info, #6aa2ff);
+  --w-danger: var(--color-text-danger, #ff8a80);
+  --w-success: var(--color-text-success, #6fd39b);
+  --w-ring: var(--color-ring-primary, #7fb0ff);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--w-text); font: 14px/1.45 var(--w-font); }
+.w { padding: 12px; }
+.w-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.w-title { font-weight: 600; font-size: 15px; margin: 0; }
+.w-sub { color: var(--w-sub); font-size: 12px; }
+.w-note { color: var(--w-sub); padding: 16px 4px; }
+.w-error { color: var(--w-danger); padding: 8px 4px; }
+.w-ok { color: var(--w-success); }
+button, select, input {
+  font: inherit; color: var(--w-text); background: var(--w-bg-alt);
+  border: 1px solid var(--w-line); border-radius: var(--w-radius); padding: 6px 10px;
+}
+button { cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--w-accent); color: var(--w-accent); font-weight: 600; }
+button.primary { background: var(--w-accent); color: var(--color-text-inverse, #fff); border-color: var(--w-accent); font-weight: 600; }
+button:disabled, select:disabled, input:disabled { opacity: 0.55; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--w-ring); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* OrdersTable */
+.table-wrap { overflow-x: auto; border: 1px solid var(--w-line); border-radius: var(--w-radius); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--w-line); white-space: nowrap; }
+th { font-size: 12px; color: var(--w-sub); font-weight: 600; background: var(--w-bg-alt); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--w-bg-alt); }
+tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--w-accent); }
+.w-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+
+/* SalesChart */
+.tabs { display: flex; gap: 6px; }
+.totals { display: flex; flex-wrap: wrap; gap: 16px; margin: 4px 0 10px; }
+.totals b { display: block; font-size: 16px; }
+svg text { fill: var(--w-sub); font-size: 11px; }
+svg .bar { fill: var(--w-bar); }
+svg .bar:hover { opacity: 0.8; }
+svg .axis { stroke: var(--w-line); }
+svg .val { fill: var(--w-text); }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--w-sub); font-size: 12px; }
+
+/* OrderForm */
+form { display: grid; gap: 10px; max-width: 460px; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+label .w-sub { font-weight: 400; }
+.field-error { color: var(--w-danger); font-size: 12px; font-weight: 400; }
+.summary { background: var(--w-bg-alt); border-radius: var(--w-radius); padding: 8px 10px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.result { border: 1px solid var(--w-success); border-radius: var(--w-radius); padding: 10px; }
+
+/* Step 19: Dashboard and its library panels (same variables, so it follows the host theme) */
+.panels { display: grid; gap: 12px; }
+.panel { border: 1px solid var(--w-line); border-radius: var(--w-radius); padding: 10px 12px; }
+.panel .w-title { margin-bottom: 4px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 6px; }
+.kpi { display: grid; gap: 2px; background: var(--w-bg-alt); border-radius: var(--w-radius); padding: 8px 10px; }
+.kpi b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.delta { padding: 0; }
+tbody tr.static { cursor: default; }
+svg .bar.estimate { fill: none; stroke: var(--w-bar); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.period { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.runs { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.status { font-size: 12px; font-weight: 600; border: 1px solid var(--w-line); border-radius: 999px; padding: 1px 8px; }
+.status-published { color: var(--w-success); border-color: var(--w-success); }
+.status-failed, .status-refused, .status-expired, .status-cancelled { color: var(--w-danger); border-color: var(--w-danger); }
+
+/* Step 21: stock status pills, the reorder review box and the KPI tones. */
+.pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+.pill-out { background: #fde2e1; color: #8a1c17; }
+.pill-low, .pill-submitted { background: #fff1cc; color: #6b4a00; }
+.pill-ok, .pill-received { background: #dff5e4; color: #1e5e2c; }
+.pill-draft { background: #e7ecf5; color: #2c3e5c; }
+.pill-cancelled { background: #eeeeee; color: #555; }
+.kpi-low { border-left: 3px solid #b7791f; }
+.kpi-out { border-left: 3px solid #c53030; }
+.kpi-value { font-size: 17px; font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: 12px; color: var(--w-muted, #666); }
+.review { border: 1px solid var(--w-border, #ccc); border-radius: var(--w-radius, 6px); padding: 8px 10px; margin: 8px 0; }
+.success { color: #1e5e2c; }

@@ -1,0 +1,55 @@
+# Step 21 capstone: CI for the Stockroom Inventory server.
+#
+# WHERE THIS FILE LIVES: GitHub reads workflows only from the repository root's
+# .github/workflows/ folder. Copy this file there yourself (GitHub Desktop, in your fork), keeping
+# the name, so it sits beside the other step workflows. The bootcamp's step folder keeps the source.
+#
+#   push / pull request touching the capstone  ->  test     typecheck, architecture check, unit,
+#                                                          security, cross-tenant and widget tests,
+#                                                          eval set check
+#
+# This workflow never deploys, needs NO secrets and never reaches Neon, D1 or Cloudflare.
+# Deployments are run by hand, after review, with `npm run deploy:staging` or
+# `npm run deploy:production`, as described in NOTES.md.
+name: step-21 capstone mcp app
+
+on:
+  push:
+    paths: ["step-21-capstone-mcp-app/**", ".github/workflows/step-21-capstone-mcp-app.yml"]
+  pull_request:
+    paths: ["step-21-capstone-mcp-app/**", ".github/workflows/step-21-capstone-mcp-app.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-21-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Architecture check (ARCHITECTURE.md boundaries)
+        run: npm run test:architecture
+      - name: Unit, security, cross-tenant and widget tests (no network, no secrets)
+        run: npm test
+      - name: Eval set check (25 prompts; tools, screens and resources exist)
+        run: npm run test:evals
