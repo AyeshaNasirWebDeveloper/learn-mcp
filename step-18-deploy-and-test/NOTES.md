@@ -181,7 +181,7 @@ Recorded only from real GitHub Actions runs in this repository.
 
 ## Project defence
 
-Defence video: _(link to be added)_
+Defence video: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
 
 ## Reflection
 

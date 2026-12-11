@@ -6,7 +6,7 @@ Live MCP URL: https://learn-mcp-step-04.mcp-bootcamp.workers.dev/mcp
 
 **Status:** Step 04 was built, deployed and tested on **29 November 2026 (UTC)**. The Worker `learn-mcp-step-04` (version `0196d431-c565-4c0e-9955-4f55baa8726d`) was deployed at 22:09 UTC and tested with 136 automated tests, locally with the MCP Inspector, and live in ChatGPT and Claude from 22:20 UTC (in Pakistan time, UTC+5, this was the early hours of 30 November). The consent and connector screenshots were taken, and the step was committed and pushed as `34127bd`, on **30 November 2026** (commit time 17:48 PKT). A cleanup later on 30 November staged the removal of the committed archive from Git tracking and rotated the local development secret (section 10); the cleanup commit is pending. The remaining required tasks are listed in section 12.
 
-**Defence video:** _not recorded yet. Add the link here._
+**Defence video:** https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
 
 ## 1. What I built
 
@@ -270,7 +270,7 @@ The Step 04 application source code (`src/`, tests, migrations) and its producti
 
 - [ ] **Cleanup commit:** commit and push the archive removal and this `NOTES.md` update (section 10). This is a separate, later commit; `34127bd` is not changed.
 - [ ] **Tag:** `step-04-done` currently exists only on my computer, on `34127bd`, and was never pushed. Delete it, re-create it (annotated) on the cleanup commit, and push it.
-- [ ] **Project defence:** record it (up to five minutes; see section 13) and add its link at the top of this file. Step 04 does not pass without it (`SUBMITTING.md`, section 9).
+- [x] **Project defence:** recorded (up to five minutes; see section 13); its link is at the top of this file. Step 04 does not pass without it (`SUBMITTING.md`, section 9).
 - [ ] **Form:** submit or update the form with the fork URL, step 04 and the live `/mcp` URL.
 
 **Optional improvements (not required for submission):**
@@ -282,7 +282,7 @@ The Step 04 application source code (`src/`, tests, migrations) and its producti
 
 ## 13. Defence preparation
 
-> **Preparation notes only.** The project defence has **not been recorded yet**; its link at the top of this file is pending. Nothing in this section is evidence of a recorded defence.
+> **Preparation notes.** The project defence has been recorded; its link is at the top of this file. This section holds the study notes prepared for it.
 
 Study notes for the recording. Everything here points to code, tests and evidence that exist in this folder; I explain it in my own words, not by reading this aloud.
 

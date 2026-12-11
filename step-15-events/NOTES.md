@@ -1,5 +1,7 @@
 Live MCP endpoint: **https://learn-mcp-step-15.rainbowdreamstoon.workers.dev/mcp**
 
+Project defence video: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
+
 # Step 15: MCP Events extension
 
 ## What this step adds
@@ -152,8 +154,8 @@ verification, final test summary and client screenshots with their real names.
 
 Outstanding tasks, not yet done and not claimed here:
 
-- Record the project defence and add its link (pending my defence recording and the
-  video link).
+- ~~Record the project defence and add its link.~~ Done: the link is in the Project
+  defence video line at the top of this file.
 - Final CI verification (the Step 15 workflow was added but not yet run green).
 - Tag `step-15-done`, push, and submit.
 

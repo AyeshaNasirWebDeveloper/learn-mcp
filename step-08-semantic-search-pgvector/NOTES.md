@@ -204,7 +204,7 @@ connection from my PC to Neon) and files run one at a time.
 
 ## 9. Project defence
 
-Video link: **TODO (Ayesha)** — see `DEFENCE.md` for the five-minute plan.
+Video link: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing — see `DEFENCE.md` for the five-minute plan.
 
 ## 10. Reflection
 

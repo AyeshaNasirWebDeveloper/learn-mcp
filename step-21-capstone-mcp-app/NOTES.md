@@ -395,8 +395,8 @@ I would start by offering a weekly inventory and reorder review service to small
 
 ## 17. Placeholders for Ayesha
 
-- Demo video (up to 3 minutes): `[ADD DEMO VIDEO LINK]`
-- Project defence (up to 10 minutes): `[ADD DEFENCE VIDEO LINK]`
+- Demo video (up to 3 minutes): https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
+- Project defence (up to 10 minutes): https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
 
 ## 18. Git (done by Ayesha in GitHub Desktop)
 
