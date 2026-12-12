@@ -6,10 +6,10 @@ Status: built, tested and deployed. Live checks have run against the real Cloudf
 - Claude and ChatGPT tests: done, and both screenshots saved. **They exercised the fallback path, not native MCP Tasks.** Both clients got plain tool results and followed the reports with `get_report_status`, `cancel_sales_report` and the TaskStatus widget. No client received a task handle, called `tasks/get`, `tasks/update` or `tasks/cancel`, or was shown an `input_required` form (section 11).
 - The widget fix found in the Claude test (the model is now told about a **Build this report** or **Cancel report** click) is in the code, tested, and live since the redeploy to version `2457664c`. Ayesha re-ran Claude on that version (`claude-retest.png`, section 11). The **Build this report** button worked: it built a new report, `rpt-1eb1f71a-0af1-4e56-ba74-aade41726f9f`, confirmed in Neon. But the screenshot does **not** show that Claude received the new run id: its later text still said the report had not been started and "gave no ID". A direct follow-up test (`claude-sync-test.png`) then showed that **Claude's model did not receive the update**: after the click had built `rpt-65f16fc9-…` (confirmed in Neon), Claude answered "What is the status of that report?" with "There's no report running yet". The sync works with a fake host in the automated tests, but NOT in Claude (section 13).
 - Live tasks/* calls over HTTP with an OAuth token: NOT exercised live (no test accounts were created, and neither client used Tasks). Covered by the automated tests only.
-- The GitHub CI workflow: NOT RUN on GitHub yet (it runs after the push). Checked locally: the YAML parses, the paths and job match the Step 13 workflow with the step renamed, the lockfile matches package.json for `npm ci`, it needs no secrets, and every command it runs passed here (section 8).
-- The commit, tag, push and form: for Ayesha.
+- The GitHub CI workflow: it had not run when this was written; it has since run on GitHub and passed (8 of 8 runs, including the `step-14-done` commit `d7ea9c1`; checked 2026-12-12). Checked locally before the push: the YAML parses, the paths and job match the Step 13 workflow with the step renamed, the lockfile matches package.json for `npm ci`, it needs no secrets, and every command it runs passed here (section 8).
+- The commit, tag and push: done by Ayesha (`step-14-done`). The submission form is filled once for the whole bootcamp.
 
-Step 14 is not claimed complete.
+The open items are the client-support limits above (neither client used native MCP Tasks) and section 13.
 
 Project defence video: not required for this step. The milestones are Steps 4, 8, 10, 15, 18 and 21. `DEFENCE.md` is kept for practice.
 
@@ -64,7 +64,7 @@ Auth data was carried over the same way as in Step 13. The `user`, `organization
 | TaskStatus MCP App widget | `widgets/task-status/TaskStatus.tsx`, `main.tsx` (new); `src/ui/widgets.ts`, `scripts/build-widgets.mjs` |
 | Server capability `extensions["io.modelcontextprotocol/tasks"] = {}` | `src/server.ts` |
 | New tests (section 8) | `tests/reports/tasks.test.ts`, `tests/reports/workflow-confirm.test.ts`, `test/widgets/task-status.test.tsx` (new) |
-| CI workflow (has NOT RUN) | `.github/workflows/step-14-tasks.yml` (new, outside the step folder, same pattern as earlier steps) |
+| CI workflow (has since run and passed) | `.github/workflows/step-14-tasks.yml` (new, outside the step folder, same pattern as earlier steps) |
 | Dev dependency `@modelcontextprotocol/ext-tasks` `0.2.3` (exact). Used only in tests, for the official wire schemas | `package.json` |
 
 ## 3. How Tasks maps onto Cloudflare
@@ -293,9 +293,9 @@ None of the screenshots shows a native task or elicitation form, because no clie
 
 ## 13. Not tested, and known limitations
 
-Still to do:
-- The CI workflow `.github/workflows/step-14-tasks.yml` has NOT RUN on GitHub. Its commands (build, typecheck, eval:retrieval, npm test) all passed locally.
-- The commit, tag `step-14-done`, push and form are for Ayesha.
+Done since this was written:
+- The CI workflow `.github/workflows/step-14-tasks.yml` has run on GitHub and passed (8 of 8 runs). Its commands (build, typecheck, eval:retrieval, npm test) also passed locally.
+- The commit, tag `step-14-done` and push are done.
 
 Design choices and limits:
 - A task completes when the report is BUILT (`awaiting_approval`). Publishing is still the Step 13 admin approval, outside the task.

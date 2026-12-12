@@ -2,7 +2,7 @@
 
 # Step 12 notes: background order imports with Cloudflare Queues
 
-Status: documentation final; Git steps pending. Built, deployed and tried live in Claude and ChatGPT (sections 12 to 15). The GitHub CI workflow has NOT RUN yet, and the commit, tag, push and form are still for Ayesha to do, so Step 12 is not claimed complete. Automated test evidence and live evidence are kept apart on purpose. Remaining items and limits are in section 17.
+Status: documentation final. Built, deployed and tried live in Claude and ChatGPT (sections 12 to 15). Update (2026-12-12): the GitHub CI workflow has since run on GitHub and passed, including on the `step-12-done` commit `deb5d68` (11 runs, 11 successes); the step was committed, tagged `step-12-done` and pushed by Ayesha. The submission form is filled once for the whole bootcamp. Automated test evidence and live evidence are kept apart on purpose. Remaining items and limits are in section 17.
 
 Project defence video: not required for this step (milestones are Steps 4, 8, 10, 15, 18 and 21). `DEFENCE.md` is kept for practice.
 
@@ -129,7 +129,7 @@ New tests (`tests/imports/`): CSV and message checks (header, empty, malformed, 
 
 Existing tests were not weakened. Two existing checks needed a change because the server grew: the "every write tool is rate limited" test now also lists `bulk_import_orders`, and the DB tests now expect 11 migrations and 16 company tables.
 
-CI: `.github/workflows/step-12-queues.yml` was added. **It has not run yet (NOT RUN).**
+CI: `.github/workflows/step-12-queues.yml` was added. It had not run when this was written; it has since run on GitHub and passed (11 of 11 runs, including the `step-12-done` commit `deb5d68`; checked 2026-12-12).
 
 ## 13. Live results
 
@@ -181,7 +181,7 @@ Here the CSV travels as text inside the tool call, so it passes through the mode
 
 ## 17. Not tested, and known limitations
 
-- GitHub CI has not run. Commit, tag `step-12-done`, push and the form are for Ayesha.
+- GitHub CI has since run and passed; the commit, tag `step-12-done` and push are done.
 - One order per CSV row (one line each). Multi-line historical orders need an order reference column and grouping across batches, which would break the "each message is independent" idea.
 - Prices come from the current catalog, not from a column in the file.
 - At most 2,000 rows per import and about 20 listed failed rows per status call.

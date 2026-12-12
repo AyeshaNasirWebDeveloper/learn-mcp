@@ -135,11 +135,14 @@ export default {
   // its own inside the handlers, so this function never throws for one bad
   // message (a throw here would make Cloudflare retry the whole batch).
   async queue(batch, env) {
-    if (batch.queue === ORDER_IMPORTS_QUEUE) return handleImportBatch(batch, consumerDeps(env));
-    if (batch.queue === ORDER_IMPORTS_DLQ) return handleDeadLetterBatch(batch, consumerDeps(env));
+    // Step 19: local `wrangler dev` queues carry "-local-" after the step number
+    // (wrangler.jsonc); the deployed dev environment uses the plain names.
+    const queue = batch.queue.replace(/^learn-mcp-step-19-local-/, "learn-mcp-step-19-");
+    if (queue === ORDER_IMPORTS_QUEUE) return handleImportBatch(batch, consumerDeps(env));
+    if (queue === ORDER_IMPORTS_DLQ) return handleDeadLetterBatch(batch, consumerDeps(env));
     // Step 16: publish outbox events to the company's webhook subscribers.
-    if (batch.queue === EVENTS_QUEUE) return handleEventBatch(batch, eventConsumerDeps(env));
-    if (batch.queue === EVENTS_DLQ) return handleEventDeadLetterBatch(batch, eventConsumerDeps(env));
+    if (queue === EVENTS_QUEUE) return handleEventBatch(batch, eventConsumerDeps(env));
+    if (queue === EVENTS_DLQ) return handleEventDeadLetterBatch(batch, eventConsumerDeps(env));
     console.error("queue batch from an unknown queue ignored", { queue: batch.queue, messages: batch.messages.length });
     batch.ackAll();
   },

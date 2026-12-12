@@ -287,6 +287,7 @@ Step 18's two branches (`br-shiny-dawn-behi4pm7`, `br-super-mode-bemlm5as`) are 
 - **No write actions from the dashboard.** Submitting a draft or approving a report stays with the existing tools and their checks.
 - **`npm audit` reports 4 advisories (3 high, 1 critical)** in development and test tooling (`@cloudflare/vitest-plugin` → miniflare/ws, and cross-spawn). These are the versions pinned in Step 18. None is in the Worker bundle. They were left unchanged rather than force-upgraded.
 - `compatibility_date` is 2026-12-04, the newest date the pinned workerd runtime supports, the same as Step 18.
+- **Queue-name fix (2026-12-12, local only, NOT deployed):** this step was copied from Step 16 with the queue consumer still matching `learn-mcp-step-16-*`, while this step's queues are named `learn-mcp-step-19-*` (with `-local-` after the step number for `wrangler dev`; the consumer now accepts both). The consumer treated every batch from its own queues as unknown and acked it, so bulk-import and event messages were dropped. The names in `src/imports/worker-deps.ts`, `src/events/worker-deps.ts` and `src/reports/schemas.ts` are now this step's, with a regression test (`tests/imports/queue-names.test.ts`). The deployed Worker still runs the old code until it is redeployed after review.
 
 ## Defence Preparation
 
@@ -325,4 +326,6 @@ The step's ten practice questions are ungraded and add nothing to the submission
 
 - **What I learned:** I learned how to turn natural-language business requests into useful, intent-driven dashboards by combining MCP tools with reusable Generative UI widgets.
 - **What challenged me:** The biggest challenge was achieving consistent tool selection across Claude and ChatGPT while maintaining reliable tenant isolation and accurate business data.
+- **How I got past it:** I changed only the tool descriptions in two targeted fixes (Worker versions `205dc5e1` and `389235fd`) and reran the dashboard prompts in both clients; Claude reached 19/20, while ChatGPT's dash-03 and dash-04 tool choice is still not confirmed by a saved capture.
+- **What I will learn next on my own:** how to run the automated model eval (`npm run eval:dashboard`) so tool choice is measured, not judged from screenshots.
 - **What I would improve:** I would improve cross-client intent routing, strengthen automated evaluation coverage, and make dashboard responses more consistent and easier for users to understand.

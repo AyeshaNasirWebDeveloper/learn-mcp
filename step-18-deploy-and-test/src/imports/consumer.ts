@@ -1,7 +1,7 @@
 // Step 12: the queue consumers. index.ts's queue() handler calls these.
 //
-//   learn-mcp-step-16-order-imports      -> handleImportBatch
-//   learn-mcp-step-16-order-imports-dlq  -> handleDeadLetterBatch
+//   learn-mcp-step-18-order-imports      -> handleImportBatch
+//   learn-mcp-step-18-order-imports-dlq  -> handleDeadLetterBatch
 //
 // For every message of the main queue:
 //   1. Read the body; a message that is not one we built is acknowledged

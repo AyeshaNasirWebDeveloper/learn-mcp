@@ -4,7 +4,7 @@
 
 Status: built, deployed and tested in Claude and ChatGPT. Items that were not verified are listed in section 19; nothing in this file is claimed that was not run or seen.
 
-Project defence video: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing (see `DEFENCE.md`).
+Project defence video: https://drive.google.com/file/d/1R1ojHuozZrKUTCcmN3YRYRyy00G0W-x3/view (see `DEFENCE.md`).
 
 ## 1. What was reused from Step 09
 

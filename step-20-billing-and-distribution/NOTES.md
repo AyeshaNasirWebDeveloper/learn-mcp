@@ -22,7 +22,7 @@ Status words: **VERIFIED** = a command, a live read-only check or a client run c
 **Not verified or not done:**
 - Live subscription cancellation or downgrade: NOT RUN, intentionally, so the active Pro subscription stays unchanged. The automated cancellation tests are not a live cancellation.
 - Live cross-tenant enforcement over HTTP: NOT RUN. Tenant isolation is tested locally and against the real database tables, but not with two live companies.
-- Commit, tag and push: pending Ayesha, in GitHub Desktop (`Complete Step 20 billing and distribution`, then `step-20-done` after review).
+- Commit, tag and push: done by Ayesha in GitHub Desktop (commit `ee49b8b` "Complete Step 20 billing and distribution", tag `step-20-done`, both on `origin`; checked 2026-12-12).
 - Public directory listings: not submitted. `DISTRIBUTION.md` is a draft.
 
 ## What was built
@@ -206,11 +206,11 @@ The primary Worker's Limit-Test company was used by mistake in earlier runs. Its
 - A call that ends in a tool error still counts, and an import's units are not returned if its database write fails.
 - The limit message names the `upgrade_plan` route rather than a fixed URL, because Checkout is created per company.
 - A ChatGPT directory listing needs its own deployment with `UPGRADE_PROMOTION=off`. It has not been created.
-- The Step 19 code names its queues and report Workflow `learn-mcp-step-16-*` in the source while its configuration uses other names. Its deployed Worker may therefore drop bulk-import and event messages. This is read from the code, not verified live. Step 20 fixes it for itself, with a test. Step 19 was not touched.
+- The Step 19 code names its queues and report Workflow `learn-mcp-step-16-*` in the source while its configuration uses other names. Its deployed Worker may therefore drop bulk-import and event messages. This is read from the code, not verified live. Step 20 fixes it for itself, with a test. Update (2026-12-12): the Step 19 source has now been fixed locally too, with a regression test; the deployed Step 19 Worker was not redeployed, so it still runs the old code.
 
 ## Manual actions still outstanding
 
-1. Ayesha reviews, commits and tags in GitHub Desktop (`Complete Step 20 billing and distribution`, then `step-20-done` after review).
+1. Done: reviewed, committed and tagged in GitHub Desktop (`ee49b8b`, tag `step-20-done`, pushed).
 2. Optional: roll the Stripe test secret key, because it was printed in chat earlier. It is a test key only.
 
 ## Reflection

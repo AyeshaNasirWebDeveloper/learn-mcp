@@ -267,3 +267,17 @@ the official grade comes from the bootcamp rubric in SUBMITTING.md.
 Round 1 added tests 3 to 6, a comment explaining the SSE parsing in the test
 helper, and the mutation check. Correctness and security stay below the 9.5
 target for the reasons in the last column.
+
+## 10. Reflection
+
+- **What I learned:** a stateless MCP server needs both things in section 8: no
+  session on the wire and a fresh `McpServer` per request, so no caller's data is
+  kept in the Worker's memory.
+- **What was hard and how I got past it:** the local runtime rejected my
+  compatibility date and the first test run returned HTTP 400. I read the actual
+  error and source instead of guessing: the date check uses UTC (so I used
+  2026-11-27), and the 400 was fixed by sending the `Mcp-Method` and `Mcp-Name`
+  headers.
+- **What I will learn next on my own:** how to write a concurrency test that
+  really fails when an `McpServer` is shared between requests, because the
+  mutation check showed my current test does not catch it.

@@ -2,7 +2,7 @@
 
 # Step 11 notes: per-user state with Durable Objects
 
-Status: documentation final; Git steps pending. Built and deployed, and the draft workflow and rate limit were tried live in Claude and ChatGPT. Fresh-chat persistence and cross-user draft isolation were also checked live (sections 18 and 19). A defect found in the final review (alarm could delete a draft during a running submit) was fixed and tested locally, then deployed (section 8 and 9). The GitHub CI workflow has NOT RUN, and the Git steps (commit, tag, push) and the form are still to be done by Ayesha, so Step 11 is not claimed complete. Remaining items are in section 20. Automated test evidence and live-client evidence are kept apart on purpose.
+Status: documentation final. Built and deployed, and the draft workflow and rate limit were tried live in Claude and ChatGPT. Fresh-chat persistence and cross-user draft isolation were also checked live (sections 18 and 19). A defect found in the final review (alarm could delete a draft during a running submit) was fixed and tested locally, then deployed (section 8 and 9). Update (2026-12-12): the GitHub CI workflow has since run on GitHub and passed, including on the `step-11-done` commit `b1d5d4d` (12 runs, 12 successes, latest on 2026-12-09); the step was committed, tagged `step-11-done` and pushed by Ayesha. The submission form is filled once for the whole bootcamp. Remaining limits are in section 20. Automated test evidence and live-client evidence are kept apart on purpose.
 
 Project defence video: not required for this step (milestones are Steps 4, 8, 10, 15, 18 and 21). `DEFENCE.md` is kept for practice.
 
@@ -113,7 +113,7 @@ The 298 (Workers runtime) and the 32 (widgets) are two separate test runs inside
 
 `test:db` (54 passed) was last run before the final review tests were added; no database code was changed after it. The unit counts above are from the run after the alarm fix.
 
-**GitHub CI: NOT RUN.** The workflow `.github/workflows/step-11-durable-objects.yml` has been written but has not executed; it only runs on GitHub after a push. The commands it runs were run locally as listed above.
+**GitHub CI:** when this section was written, the workflow `.github/workflows/step-11-durable-objects.yml` had not run yet. It has since run on GitHub after the push and passed (12 of 12 runs successful, including on the `step-11-done` commit `b1d5d4d`; checked 2026-12-12 with `gh run list`).
 
 ## 12. Concurrency evidence (automated)
 
@@ -177,7 +177,7 @@ Server log (UTC, 2026-12-02): one `add_to_draft` at 23:57:09, then `view_draft` 
 - A rate-limited write is refused rather than queued; the model must retry after the wait.
 - `submit_draft` holds a 60-second lock; after a crash, the draft is locked until that expires or the retry runs.
 - Old-account leftovers (D1, KV, Hyperdrive for Step 11) were not deleted.
-- **GitHub CI has not run** (section 11).
+- GitHub CI has since run and passed (section 11).
 - **Fix not re-tested live:** the expiry-during-submit fix (section 8) is deployed in `89b82b97`, but the live-client tests were run on the earlier version and not repeated. Only the automated tests exercise the fix, and only a very rare case (a draft exactly 24 hours old during a 60-second submit) depends on it.
 - A call that passes the rate limit but then fails inside its handler (for example an unknown product id) still uses one of the 20 calls.
 - **Crashed submit, after its lock expires:** `clear_draft` is refused while a submit's 60-second lock is live. If the `submit_draft` call dies without finishing (for example the Worker is cut off after the order was committed), the lock simply runs out, and from then on `clear_draft` is allowed and the next `add_to_draft` is refused until the submit is retried or the draft cleared. If the draft is cleared (or deleted by the 24-hour alarm) in that state and the order had in fact been saved, the order stays in Neon while the draft and its reserved order id are gone. Re-entering the same items would then create a second, new order. This case was not reproduced live; the lock-expiry and resume behaviour is covered by the automated tests (section 12).

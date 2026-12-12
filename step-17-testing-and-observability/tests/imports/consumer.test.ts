@@ -284,7 +284,7 @@ describe("retry classification and the Worker's queue() entry point", () => {
   it("with the real (unreachable in tests) database, a valid message is retried, not lost", async () => {
     const [m] = await startImport(alice, [good(0)]);
     const msg = message(m);
-    await worker.queue!({ queue: "learn-mcp-step-16-order-imports", messages: [msg], ackAll: vi.fn(), retryAll: vi.fn() } as unknown as MessageBatch<unknown>, env);
+    await worker.queue!({ queue: "learn-mcp-step-17-order-imports", messages: [msg], ackAll: vi.fn(), retryAll: vi.fn() } as unknown as MessageBatch<unknown>, env);
     expect(msg.retry).toHaveBeenCalledOnce();
     expect(msg.ack).not.toHaveBeenCalled();
   });

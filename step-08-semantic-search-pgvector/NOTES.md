@@ -3,7 +3,7 @@ Deployed MCP URL: https://learn-mcp-step-08.mcp-bootcamp.workers.dev/mcp
 # Step 08 — Search by meaning with pgvector (answers that cite or abstain)
 
 > Status: implementation, tests, deployment and client checks are complete.
-> Still pending: the project defence video link (section 9).
+> The project defence video link is in section 9.
 
 ## 1. What I built
 
@@ -204,7 +204,7 @@ connection from my PC to Neon) and files run one at a time.
 
 ## 9. Project defence
 
-Video link: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing — see `DEFENCE.md` for the five-minute plan.
+Video link: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view — see `DEFENCE.md` for the five-minute plan.
 
 ## 10. Reflection
 

@@ -7,8 +7,8 @@ import { resolveTenant, type Tier } from "../tenant";
 
 // Step 12: the queue names, exactly as in wrangler.jsonc. A batch from any other
 // queue is never processed (a later step's copy must rename both).
-export const ORDER_IMPORTS_QUEUE = "learn-mcp-step-16-order-imports";
-export const ORDER_IMPORTS_DLQ = "learn-mcp-step-16-order-imports-dlq";
+export const ORDER_IMPORTS_QUEUE = "learn-mcp-step-17-order-imports";
+export const ORDER_IMPORTS_DLQ = "learn-mcp-step-17-order-imports-dlq";
 
 /** The real dependencies of the queue consumers: D1 for authority and routing, the tenant router for Neon. */
 export function consumerDeps(env: Env): ConsumerDeps {

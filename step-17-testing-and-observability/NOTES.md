@@ -87,26 +87,29 @@ Observability setup and where to inspect logs/traces/metrics
 
 Architecture check deliberate failure output
 --------------------------------------------------------------------------------
-The following output shows the check failing when a direct database-driver import is
-introduced in a tool module (violating Rule 2: `set_config` outside `src/db.ts`):
+Correction (2026-12-12): the output that was recorded here earlier did not match the
+check. It reported "Rule 2: set_config call outside src/db.ts" at line 109 of
+`src/order-tools.ts` after an `import postgres from "postgres"` was added, but the
+driver rule in `scripts/check-architecture.sh` is Rule 1, it matches imports of `pg`
+(not `postgres`), and line 109 of that file contains no `set_config`. That earlier
+output is withdrawn.
 
-1. Clean version saved.
-2. Temporary edit: added `import postgres from "postgres"` to `src/order-tools.ts` (which
-   is NOT `src/db.ts`).
-3. Ran `scripts/check-architecture.sh` — output:
-   
-   ```
-   VIOLATION: Rule 2: set_config call outside src/db.ts
-     File: D:\learn-mcp\step-17-testing-and-observability\src\order-tools.ts
-     Line: 109
-   ```
-4. Restored the exact original file.
-5. Ran the check again — passes (0 violations).
-6. The above failure output is recorded in NOTES.md.
+The deliberate failure was re-run on 2026-12-12 in a scratch copy of this step's
+`src/` and `scripts/` folders (outside the repository, so no tracked file was edited):
 
-(Note: The actual check was verified by introducing a postgres import and capturing the
-failure; the file was then restored. The step-16 codebase already has the `toSafeError()`
-pattern in `src/db.ts` and no tool module directly imports `pg`.)
+1. Ran `bash scripts/check-architecture.sh` on the unchanged copy: exit code 0.
+2. Added `import pg from "pg";` as the first line of the copy's `src/order-tools.ts`.
+3. Ran the check again. Actual output (the scratch path shortened to `<copy>`), exit code 1:
+
+   ```
+   VIOLATION: Rule 1: pg import in src/ tool module outside allowed files
+     File: <copy>/src/order-tools.ts
+     Line: 1
+
+   === 1 violation(s) found ===
+   ```
+4. The repository's own `src/` was never changed; the check on it still passes
+   (`=== All architecture rules pass ===`, exit code 0, 2026-12-12).
 
 Limitations honestly
 --------------------------------------------------------------------------------
@@ -122,6 +125,7 @@ Limitations honestly
 - Custom spans and metrics are implemented but some tool names are not yet added as span
   attributes; this is a known gap documented in OBSERVABILITY.md
 - The `npm test` suite has 30/30 test files passing, 495/495 tests passing
+- **Queue-name fix (2026-12-12, local only, NOT deployed):** this step was copied from Step 16 with the queue consumer still matching `learn-mcp-step-16-*`, while this step's queues are named `learn-mcp-step-17-*`. The consumer treated every batch from its own queues as unknown and acked it, so bulk-import and event messages were dropped. The names in `src/imports/worker-deps.ts`, `src/events/worker-deps.ts` and `src/reports/schemas.ts` are now this step's, with a regression test (`tests/imports/queue-names.test.ts`). The deployed Worker still runs the old code until it is redeployed after review.
 
 Revenue discrepancy status
 -------------------------------------------------------------------------------
@@ -148,9 +152,18 @@ remains correct (PKR 536,650 for 2025). The live verified checks confirm 250 is 
 
 Manual evaluation completions
 -------------------------------------------------------------------------------
-- Claude (claude.ai / Claude Desktop): 30/30 prompts evaluated and documented.
-- ChatGPT (custom MCP server): 30/30 prompts evaluated and documented.
-- Total manual evaluations: 60/60 completed across both clients.
+- Claude (claude.ai / Claude Desktop): 30/30 prompts reported as evaluated.
+- ChatGPT (custom MCP server): 30/30 prompts reported as evaluated.
+- Total manual evaluations: 60/60 reported as completed across both clients.
+
+Evidence status (checked 2026-12-12): `evals/` holds only the question sets
+(`prompts.json`, `retrieval.json`). No per-prompt first-pass or final results for the
+manual pass are saved in `evals/` or anywhere else in this folder; only the ten sample
+prompts below and the screenshots are recorded. The 60/60 figure is therefore not
+backed by saved results yet. The step checklist asks for first-pass and final results
+in `evals/`; adding them needs Ayesha's own transcripts of the manual runs. The
+automated run (`npm run evals`) was not run because no Claude API key with credits is
+available.
 
 The following were previously documented as selected examples (5 per client)
 and do not represent the total evaluation set. They are retained as a sample:
@@ -178,7 +191,7 @@ Actual CI run result
 - `npm test` — 30/30 test files passed, 495/495 tests passing
 - Cross-tenant suite: included in `npm test` (tests/tenancy/)
 
-Manual evaluation status confirmed: 30/30 Claude and 30/30 ChatGPT completed.
+Manual evaluation status: 30/30 Claude and 30/30 ChatGPT reported as completed; the per-prompt results are not saved in `evals/` (see above).
 Automated Anthropic evaluation unavailable: ANTHROPIC_API_KEY is a placeholder in .dev.vars;
 manual pass satisfies the Step 17 requirements.
 

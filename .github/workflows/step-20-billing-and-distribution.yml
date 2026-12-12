@@ -1,0 +1,76 @@
+# Step 20: CI for the billing and distribution server (copied from the Step 19 workflow,
+# 2026-12-12, with the step renamed; Step 20 had no workflow before).
+#
+#   push / pull request touching the step  ->  test       typecheck, architecture check, unit +
+#                                                         cross-tenant + dashboard + widget tests,
+#                                                         retrieval eval
+#                                            ->  eval-gate  deterministic eval harness (no LLM, no secrets)
+#
+# This workflow never deploys and needs no secrets. The Step 20 Worker (learn-mcp-step-20,
+# a non-production deployment) is deployed by hand with `npm run deploy` after review.
+name: step-20 billing and distribution
+
+on:
+  push:
+    paths: ["step-20-billing-and-distribution/**", ".github/workflows/step-20-billing-and-distribution.yml"]
+  pull_request:
+    paths: ["step-20-billing-and-distribution/**", ".github/workflows/step-20-billing-and-distribution.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-20-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: step-20-billing-and-distribution
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+      - run: npm ci
+      - name: Type-check (Worker and widgets)
+        run: npm run typecheck
+      - name: Architecture check (ARCHITECTURE.md boundaries)
+        run: bash scripts/check-architecture.sh
+      - name: Unit, cross-tenant, dashboard, Durable Object, queue, workflow and widget tests (no network)
+        run: npm test
+      - name: Retrieval eval (deterministic test embedder)
+        run: npm run eval:retrieval
+
+  eval-gate:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+      - run: npm ci
+      - name: Deterministic eval gate (exit 1 below the thresholds in evals/gate.json)
+        run: npm run evals
+      - name: Keep the eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-20-eval-report-${{ github.sha }}
+          path: step-20-billing-and-distribution/evals/results/
+          if-no-files-found: error

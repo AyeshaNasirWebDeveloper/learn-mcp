@@ -276,10 +276,10 @@ Authentication and consent flow (visual evidence that sign-up, sign-in and conse
 ## 12. Still to do (Ayesha)
 
 **Required:**
-- [ ] Sync the fork with the bootcamp repo (it is one commit behind: root README only).
-- [ ] Review the diff in GitHub Desktop, commit and push.
-- [ ] Tag `step-05-done` and push the tag.
-- [ ] Submit or update the form with the fork URL, step 05 and the live `/mcp` URL.
+- [ ] Sync the fork with the bootcamp repo (still to do in GitHub Desktop before submission; the fork is behind the bootcamp's `main`).
+- [x] Reviewed the diff in GitHub Desktop, committed and pushed.
+- [x] Tagged `step-05-done` and pushed the tag (it is on `origin`).
+- [ ] Submit or update the form (done once, for the whole bootcamp, with the last completed step and its live `/mcp` URL).
 
 Step 05 is not a milestone step, so no defence recording is required for it.
 
@@ -307,3 +307,9 @@ Step 05 is not a milestone step, so no defence recording is required for it.
 8. **Why Neon's HTTP driver in the Worker but a WebSocket Pool for migrations?** HTTP is one request per transaction, which suits a stateless Worker; migration files have several statements, which need the simple protocol and `BEGIN`/`COMMIT` of a Pool client.
 9. **What happens if a migration fails halfway?** The file and its record roll back together; earlier files stay applied.
 10. **How do you know the normalized data is right?** Reconciliation: same totals, 0 orders and 0 lines different, plus the integration tests.
+
+## 14. Reflection
+
+- **What I learned:** normalizing a flat sales sheet through 1NF, 2NF and 3NF removes update anomalies, and putting `org_id` in every key means a foreign key can only match a row of the same company.
+- **What was hard and how I got past it:** with `wrangler dev`, if `/sign-in` was the first request, every later auth request returned 500. I traced it to `getAuth()` being called before the static pages were served, changed `src/index.ts` to serve the pages first and call `getAuth()` only for auth routes, and re-tested locally and live with `/sign-in` first (section 8).
+- **What I will learn next on my own:** least-privilege database roles and row-level security, because this Worker still connects to Neon as the owner role, which Step 06 replaces.

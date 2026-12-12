@@ -115,7 +115,7 @@ These are not the 25-prompt evaluation. They cover the same features with prompt
 - ChatGPT (Beta Retail): product list, stock table, KPI dashboard, supplier list, reorder form, purchase-order card for ID 2 (total 81.60), a lookup for another company's SKU ("No products match.").
 - Neither client submitted a purchase order. The "Submit to supplier" button was not pressed in any test.
 
-### 25-prompt evaluation design (authored, NOT executed)
+### 25-prompt evaluation design (the runs are reported in 4a and 4b)
 
 The evaluation set is in `evals/prompts.json` (version 2). It replaces the earlier set. Each prompt has the same ID (E01 to E25) for every client, and a company-specific wording for Alpha Traders (Claude) and Beta Retail (ChatGPT) that uses the DEMO data. Each prompt records its role, permission expectation, read or write class, confirmation, side effects, and the expected tool, screen or resource. The three required clients are claude.ai, Claude Desktop and ChatGPT.
 
@@ -133,7 +133,7 @@ Companies are kept apart: Claude results are for Alpha Traders and ChatGPT resul
 
 - **Staff results:** see section 4b. Earlier production runs were Manager-only, so they did not test a Staff member.
 - **Production data changed.** The runs submitted and received draft orders, created and cancelled test orders, received stock, and changed the low-stock threshold and reorder notes for both companies. These changes are not reversed.
-- **Storage errors.** Sales and count corrections failed with a generic storage error. Nothing was recorded. The cause is in section 7 and is not fixed in production yet.
+- **Storage errors.** Sales and count corrections failed with a generic storage error. Nothing was recorded. The cause is in section 7. A fix was deployed to production afterwards (`7c984bfb`, section 7), but a live sale has not been re-tested on production.
 - **Open question.** The ChatGPT screenshots are labelled "Step-21 Production" and show the same production order numbers (PO-9002, PO-1002), so the earlier explanation of a different environment is not supported. ChatGPT reported writes (for example PO-9002 received, the playbook set to 120 percent) that the production database did not show when last checked. This is not resolved. Action for the owner: a read-only production check of those records.
 
 | ID | Claude, Alpha Traders (client surface not recorded) | ChatGPT, Beta Retail |
@@ -202,13 +202,13 @@ Four kinds of evidence are kept separate here: local code verification, staging 
 **Staging and production behaviour.**
 - Two Claude Desktop KPI captures (the first claude.ai, then reported as Desktop) show the defect before this fix: the tile reads 259.50, and the narration reads 25,950 in minor units. Neither shows the staging version, so `791b1a7c` is NOT VERIFIED for those captures.
 - After this fix (staging `049992f9-aad0-4f5c-b9e1-47b100c2664f`, deployed 2026-12-11 22:20 UTC): **BEHAVIORALLY VERIFIED for the KPI narration, the KPI tile formatting and the PO-9001 card formatting, on the evidence below.** The evidence is user-supplied: Claude did not run these tools itself. The owner confirmed the connector URL `https://learn-mcp-step-21-staging.echomediawave.workers.dev/mcp` in Claude Desktop settings, and pasted a Claude Desktop transcript and screenshots from the "Stockroom Inventory Staging" connector after the deploy. It shows the KPI tool text "inventory is valued at 259.50", with the note that the value covers only products with a unit cost. It shows PO-9001 as a draft with total 120.00, lines 90.00 (Rice 5kg) and 30.00 (Sugar 1kg). The expected results were: KPI inventory value 259.50, a formatted major-unit narration without raw minor units, and PO-9001 total 120.00 with lines 90.00 and 30.00. The observed results matched. The version is tied to the connector URL, which the owner confirmed in settings; Claude did not inspect the server response headers. The transcript shows the tool took "9001" as internal ID 1, so the PO number and internal ID differ.
-- Source provenance for `049992f9`: NOT VERIFIED (uncommitted source).
+- Source provenance for `049992f9`: NOT VERIFIED (the source was uncommitted when it was deployed; the fix files are now committed in `b3bdd33`, but which revision was deployed cannot be proven).
 - Stock lock, live staging concurrency: NOT RUN. The local integration test (`tests/inventory/stock-movement.integration.test.ts`, 6 of 6 PASS on the disposable branch) exercises the real locking code, but a live two-sale race on staging was not run, because stock movements cannot be deleted.
 - Currency on staging `049992f9`: BEHAVIORALLY VERIFIED for the KPI tile and the PO-9001 card, per the user-supplied evidence above.
 - Production `7c984bfb`: NOT VERIFIED for either fix. No authenticated production check was run.
 - Older staging `8d95bebb`: no claim is made that it contains either fix.
 
-**Source and deployment provenance:** NOT VERIFIED for every version. None of the fix files is committed, and the Cloudflare version metadata shows `Source: Unknown` for `791b1a7c`, `8d95bebb` and `7c984bfb`.
+**Source and deployment provenance:** NOT VERIFIED for every version. The fix files were uncommitted when these versions were deployed; they are now committed in `b3bdd33` (tag `step-21-done`), but the Cloudflare version metadata shows `Source: Unknown` for `791b1a7c`, `8d95bebb` and `7c984bfb`, so no deployed version can be tied to a commit.
 
 ## 5. Security and tenant-isolation decisions
 
@@ -393,10 +393,10 @@ I would start by offering a weekly inventory and reorder review service to small
 - What I will learn next: I want to improve production observability, real-client validation and the design of reliable AI workflows that solve practical business problems.
 
 
-## 17. Placeholders for Ayesha
+## 17. Videos
 
-- Demo video (up to 3 minutes): https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
-- Project defence (up to 10 minutes): https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
+- Demo video (up to 3 minutes): https://drive.google.com/file/d/1Mx12fjzdP7kq3oPTM4hyRj-VG3dT_81e/view
+- Project defence (up to 10 minutes): https://drive.google.com/file/d/12ZxD3EsJ-Fnuy0ycHxXPztCY3b6V6QKX/view
 
 ## 18. Git (done by Ayesha in GitHub Desktop)
 

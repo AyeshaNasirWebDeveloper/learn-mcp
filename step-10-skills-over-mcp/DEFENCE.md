@@ -2,7 +2,7 @@
 
 SUBMITTING.md section 10 says a script written by an AI and read aloud does not count. This file is an outline, a map of the code, and questions to practise. Talk from your own understanding, and say "I don't know" where that is true. Up to five minutes.
 
-Video link: **TODO: record, then paste the link into NOTES.md and the form.**
+Video link: recorded; the link is at the top of `NOTES.md`.
 
 ## Timing plan (about 5 minutes)
 

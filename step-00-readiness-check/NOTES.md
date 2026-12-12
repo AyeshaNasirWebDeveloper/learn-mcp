@@ -23,7 +23,7 @@ Repository setup:
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | Pending: completed once the `step-00-done` commit, tag and push are done in GitHub Desktop | None required |
+| 1. Git and GitHub | Yes: the Step 00 commit was made in GitHub Desktop, tagged `step-00-done` and pushed to my fork (the tag is on `origin`) | None required |
 | 2. The terminal | Yes, first attempt | None required |
 | 3. Reading TypeScript | Yes, first attempt | None required |
 | 4. HTTP, JSON and APIs | Yes, first attempt | None required |
@@ -42,3 +42,9 @@ Repository setup:
 - An instruction such as "never commit or push" is not a technical restriction. Git and the saved Git credentials on this machine may allow a push (not tested), so the real boundary is the permission mode and my approval of each command.
 - The agent's shell access is not limited to the repository folder, and it can read any file in the repository, including a future `.dev.vars`. Secrets need explicit protection (for example a deny-read rule) and must never be pasted into chat.
 - I review the permission mode before each step, approve commands individually, and perform all commits, tags and pushes myself in GitHub Desktop.
+
+## Reflection
+
+- **What I learned:** an environment variable set with `$env:` lives only in the PowerShell process that set it, and a rule such as "never commit or push" in a prompt is not a permission: the real boundary is the permission mode and my approval of each command.
+- **What was hard and how I got past it:** the SQL check. My first answer reached the right result with the wrong reasoning, so I read book lessons 19.2 and 19.3 and passed on the second attempt, able to explain how `customer_id` links to `customers.id` and why `WHERE` filters rows before `GROUP BY` aggregates them.
+- **What I will learn next on my own:** more practice with joins and grouping queries, because SQL was the one check I did not pass on the first try and the later steps are built on Neon Postgres.

@@ -9,8 +9,8 @@ import type { EventConsumerDeps } from "./consumer";
 
 // Step 16: the queue names, exactly as in wrangler.jsonc. A batch from any
 // other queue is never processed (a later step's copy must rename both).
-export const EVENTS_QUEUE = "learn-mcp-step-16-events";
-export const EVENTS_DLQ = "learn-mcp-step-16-events-dlq";
+export const EVENTS_QUEUE = "learn-mcp-step-18-events";
+export const EVENTS_DLQ = "learn-mcp-step-18-events-dlq";
 
 /** The real dependencies of the events consumers: D1 for authority and routing, the tenant router for Neon. */
 export function eventConsumerDeps(env: Env): EventConsumerDeps {

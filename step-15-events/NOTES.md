@@ -1,6 +1,6 @@
 Live MCP endpoint: **https://learn-mcp-step-15.rainbowdreamstoon.workers.dev/mcp**
 
-Project defence video: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
+Project defence video: https://drive.google.com/file/d/1qkdc1AuRBzs_L4FK5G751LIeJsz6Et5D/view
 
 # Step 15: MCP Events extension
 
@@ -159,7 +159,7 @@ Outstanding tasks, not yet done and not claimed here:
 - Final CI verification (the Step 15 workflow was added but not yet run green).
 - Tag `step-15-done`, push, and submit.
 
-## Reflection (write in your own words)
+## Reflection
 
 - What I learned: the transactional outbox pattern, that a successful order response
   does not by itself prove the event was stored and published, and that tenant routing

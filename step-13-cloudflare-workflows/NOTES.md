@@ -2,7 +2,7 @@
 
 # Step 13 notes: durable sales reports with Cloudflare Workflows
 
-Status: built, deployed and verified live, both from the command line (section 9) and in Claude and ChatGPT with screenshots (sections 11 and 12). The GitHub CI workflow has NOT RUN. The commit, tag, push and form are for Ayesha to do, so Step 13 is not claimed complete. Remaining items are listed in section 13.
+Status: built, deployed and verified live, both from the command line (section 9) and in Claude and ChatGPT with screenshots (sections 11 and 12). Update (2026-12-12): the GitHub CI workflow has since run on GitHub and passed, including on the `step-13-done` commit `bd05723` (9 runs, 9 successes); the step was committed, tagged `step-13-done` and pushed by Ayesha. The submission form is filled once for the whole bootcamp. Remaining items are listed in section 13.
 
 Project defence video: not required for this step (the milestones are Steps 4, 8, 10, 15, 18 and 21). `DEFENCE.md` is kept for practice.
 
@@ -116,7 +116,7 @@ New tests (`tests/reports/`):
 
 One DB test was corrected after its first real run: it expected `initReport` from another company to throw, but it correctly returns `mismatch` (the UNIQUE id makes the insert do nothing and RLS hides the row). The assertion now checks for `mismatch` and that the owner's row is unchanged.
 
-CI: `.github/workflows/step-13-cloudflare-workflows.yml` was added. **It has not run (NOT RUN).**
+CI: `.github/workflows/step-13-cloudflare-workflows.yml` was added. It had not run when this was written; it has since run on GitHub and passed (9 of 9 runs, including the `step-13-done` commit `bd05723`; checked 2026-12-12).
 
 ## 9. Live verification (command line, after the deploy)
 
@@ -162,7 +162,7 @@ Both were reviewed. They show run ids, company product and customer names, and f
 
 ## 13. Not tested, and known limitations
 
-- CI has not run. The commit, tag `step-13-done`, push and form are for Ayesha.
+- CI has since run and passed; the commit, tag `step-13-done` and push are done.
 - Any member can start a report; only an admin can approve. The same admin may start and approve their own report (no four-eyes rule).
 - Approval waits 24 hours, then the report expires and must be started again.
 - One report covers one calendar year, not the company's fiscal year setting.

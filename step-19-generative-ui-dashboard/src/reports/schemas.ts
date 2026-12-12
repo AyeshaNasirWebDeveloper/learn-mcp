@@ -23,7 +23,7 @@ export {
 } from "./view-schemas";
 
 /** The Workflow's name in wrangler.jsonc, and the approval event type (letters, digits, - and _ only). */
-export const SALES_REPORT_WORKFLOW_NAME = "learn-mcp-step-16-sales-report";
+export const SALES_REPORT_WORKFLOW_NAME = "learn-mcp-step-19-sales-report";
 export const APPROVAL_EVENT_TYPE = "manager-approval";
 /** How long a finished report waits for a manager before it expires. */
 export const APPROVAL_TIMEOUT = "24 hours";

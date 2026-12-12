@@ -178,13 +178,16 @@ Recorded only from real GitHub Actions runs in this repository.
 - The staging eval's refresh token is single use, because Better Auth rotates it. Each release run needs a new one (`npm run eval:token:staging`).
 - On the Gemini free tier, `gemini-3.8-flash`'s daily request quota is too small for a full 30-prompt run (it ran out after about 20 requests), so the gate uses `gemini-3.5-flash-lite` (`EVAL_MODEL` in the `staging-eval` environment). The automated gate tests Gemini, not Claude or ChatGPT; those two are covered by the manual runs.
 - The GitHub `production` environment has no Cloudflare secrets yet, so `deploy-production` cannot deploy from CI until they are added. The live production version was released by hand, with approval.
+- **Queue-name fix (2026-12-12, local only, NOT deployed):** this step was copied from Step 16 with the queue consumer still matching `learn-mcp-step-16-*`, while this step's queues are named `learn-mcp-step-18-*` (with `-dev-` and `-staging-` after the step number in those environments; the consumer now accepts all three). The consumer treated every batch from its own queues as unknown and acked it, so bulk-import and event messages were dropped. The names in `src/imports/worker-deps.ts`, `src/events/worker-deps.ts` and `src/reports/schemas.ts` are now this step's, with a regression test (`tests/imports/queue-names.test.ts`). The deployed Worker still runs the old code until it is redeployed after review.
 
 ## Project defence
 
-Defence video: https://drive.google.com/file/d/1DP3gxi8T3dHuPX-taSljmQ0KwadiKkNh/view?usp=sharing
+Defence video: https://drive.google.com/file/d/1Pp7GvZTM496qYKHRBwyx-6S6KNnC1YvE/view
 
 ## Reflection
 
 1. I learned how to manage separate staging and production environments and why production releases should require explicit approval.
 2. I learned that tenant isolation must be verified through real cross-tenant tests, not just assumed from the application design.
 3. I learned how automated checks, evaluation gates, deployment smoke tests, and rollback procedures work together to make an MCP service safer to release.
+4. What was hard and how I got past it: the staging eval gate on the Gemini free tier first failed with only 1 of 30 prompts scored, because the quota ran out (`429 RESOURCE_EXHAUSTED`). I hardened the eval job, logged the retries, and switched the gate to `gemini-3.5-flash-lite`, and release run `48402105779` then passed with 28 of 30.
+5. What I will learn next on my own: how to give the GitHub `production` environment its own Cloudflare secrets safely, so `deploy-production` can release from CI after approval instead of by hand.

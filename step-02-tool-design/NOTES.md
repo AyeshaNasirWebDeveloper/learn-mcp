@@ -200,8 +200,14 @@ This step gave me practical experience in building, testing, deploying, and docu
 
 ## 10. Still to do
 
-- [ ] Do not commit the untracked `.vitest/` folder (test output that is not in `.gitignore`)
-- [ ] Review the changes in GitHub Desktop, then commit and push (suggested message: `step-02: notes tools with KV storage, tests and live deployment`)
-- [ ] Create and push the tag `step-02-done`
-- [ ] Submit or update the form with the fork URL, the last completed step (2) and its live `/mcp` URL
+- [x] The untracked `.vitest/` folder was not committed (it is not in the repository)
+- [x] Reviewed in GitHub Desktop, committed and pushed
+- [x] Tag `step-02-done` created and pushed (it is on `origin`)
+- [ ] Submit or update the form with the fork URL, the last completed step and its live `/mcp` URL (done once, for the whole bootcamp, through the form)
 - [ ] Optional: rerun one Claude Desktop prompt against the Round 1 version
+
+## 11. Reflection
+
+- **What I learned:** tool names, descriptions and schemas are what the model reads to choose a tool, and server-side validation must not depend on the schema a client sees.
+- **What was hard and how I got past it:** the connector worked in Claude Desktop but not at first in ChatGPT. I moved one validation rule from `.regex()` to `.refine()` (Round 1), so the Worker still enforces it but no longer publishes it in `tools/list`, redeployed, and then ChatGPT passed the same five prompts.
+- **What I will learn next on my own:** which JSON Schema features each client accepts, so I can find out whether the nine `pattern` entries still published in my schemas cause problems, instead of fixing them by trial and error.

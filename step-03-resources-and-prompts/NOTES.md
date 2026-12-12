@@ -170,14 +170,18 @@ No `inspector.png` was saved; the Inspector resource results are recorded in sec
 - Claude Desktop hides the server's message for an invalid prompt argument.
 
 ## 10. Still to do (Ayesha)
-- [ ] Review the diff in GitHub Desktop (do not commit `step-02-tool-design/.vitest/`).
-- [ ] Commit, push, tag `step-03-done` and push the tag.
-- [ ] Update the submission form (last step 03, live URL above).
+- [x] Reviewed the diff in GitHub Desktop (`step-02-tool-design/.vitest/` was not committed).
+- [x] Committed, pushed, tagged `step-03-done` and pushed the tag (it is on `origin`).
+- [ ] Update the submission form (done once, for the whole bootcamp, with the last completed step).
 - [ ] Optional: save an `inspector.png` of the resource read, retry a note-resource attachment in Claude Desktop, and run the prompt with `tag = meeting` in ChatGPT.
 
 ## 11. What I learned
-<!-- Ayesha: replace these points with your own words before committing. -->
 - Who controls each primitive matters more than the code: model (tools), app or user (resources), user (prompts).
 - A client's attached file is not always a resource: Claude Desktop attaches prompts as files too.
 - Models confidently invent causes ("the request went through twice"); check the data before believing them.
 - KV is eventually consistent, including list results.
+
+## 12. Reflection
+- **What I learned:** tools, resources and prompts are chosen by different parties (the model, the app or user, and the user), so the same note can be both a tool result and a resource a person attaches on purpose.
+- **What was hard and how I got past it:** right after creating notes, `resources/list` still returned an empty list while `list_notes` showed them. I compared the two calls and waited, and found that KV list results were cached at the edge for about 60 seconds, while reads by id were correct at once; I recorded it as a known limitation.
+- **What I will learn next on my own:** how to attach a note resource in Claude Desktop and ChatGPT, because I verified resource reads only with the MCP Inspector, and how skills (Step 10) replace prompts for reusable procedures.

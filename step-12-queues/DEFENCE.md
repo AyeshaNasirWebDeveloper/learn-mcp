@@ -19,7 +19,7 @@ Queues deliver at least once, so I made every write safe to repeat. Each batch t
 ## What I should be honest about in the defence
 
 - The retry, dead-letter and removed-member tests used a temporary fault switch (`IMPORT_FAULT_INJECTION`) and a helper script that changed one role in the auth database. I turned the switch off again in the final deploy.
-- GitHub CI has not run yet. My dashboard screenshot shows the Worker, its queues, bindings and deployments, but I did not inspect queue metrics, a backlog or log entries. Messages entering the queue were shown only by the consumer processing them.
+- GitHub CI had not run when I wrote this; it has since run on GitHub and passed (11 of 11 runs). My dashboard screenshot shows the Worker, its queues, bindings and deployments, but I did not inspect queue metrics, a backlog or log entries. Messages entering the queue were shown only by the consumer processing them.
 - The dead-letter consumer has no dead-letter queue of its own, and an import is one order per CSV row.
 
 ## 1. Why a queue
